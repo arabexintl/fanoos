@@ -1,0 +1,13 @@
+{
+  "name": "Fanoos: Learn Arabic by Play",
+  "short_name": "Fanoos",
+  "description": "A free game for learning Arabic letters, words, numbers and good character.",
+  "id": "/fanoos/", "start_url": "./", "scope": "./",
+  "display": "standalone", "orientation": "any",
+  "background_color": "#031d24", "theme_color": "#031d24",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

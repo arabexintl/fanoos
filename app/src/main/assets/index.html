@@ -48,6 +48,7 @@ h1,h2,p{margin:0}
 .lvb{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:66px;--c:#f1eadb;--r:10px;text-align:start;font-weight:700;font-size:18px;line-height:1.25;margin-top:10px}.lvb i{font-style:normal;font-weight:800;font-size:26px;text-align:center;color:var(--pom)}.lvb:disabled{opacity:.45}
 .row{display:flex;gap:10px;margin-top:14px;width:100%;max-width:440px}
 .sub{--c:#1c5960;--r:9px;font-weight:600;flex:1;min-height:48px;padding:0 6px}
+a.sub{display:grid;place-items:center;color:inherit;text-decoration:none}
 #credit{display:flex;gap:5px;align-items:center;min-height:44px;margin-top:-2px;padding:0 12px;font-size:15px;color:var(--mint);text-decoration:none;flex:none}
 #credit b{color:var(--ivory);font-weight:700;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:4px}
 #vc{font-size:13px;color:#8fb9b8;line-height:1.2;margin:-6px 0 6px;flex:none}
@@ -80,7 +81,7 @@ h1,h2,p{margin:0}
   <p id="tag"></p>
   <div id="gates"></div>
   <button class="big tile" id="cont"></button>
-  <div id="menu"><button id="bBook"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></svg><span id="lBook"></span></button><button id="bBadge"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 3H18v3.4L21 11l-3 2.6V17h-3.4L12 20l-2.6-3H6v-3.4L3 11l3-2.6V5h3.4z"/></svg><span id="lBadge"></span></button><button id="bSnd"></button></div>
+  <div id="menu"><button id="bBook"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></svg><span id="lBook"></span></button><button id="bBadge"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 3H18v3.4L21 11l-3 2.6V17h-3.4L12 20l-2.6-3H6v-3.4L3 11l3-2.6V5h3.4z"/></svg><span id="lBadge"></span></button><button id="bSnd"></button><button id="bInst" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11m-5-5l5 5 5-5M5 20h14"/></svg><span id="lInst"></span></button></div>
   <a id="credit" lang="en" dir="ltr" href="https://arabexinternational.com/techsolutions/" target="_blank" rel="noopener">Designed by <b>Arabex Tech Solutions</b></a>
   <p id="vc" lang="en" dir="ltr">Voice: elevenlabs.io</p>
 </section>
@@ -497,16 +498,16 @@ function win(){const n=G.n,lv=LV[n],again=S.stars[n],st=G.lamps,got=[],nx=n<11;
  <div class="figs"><div><b>${G.score?num(G.score):t('0','صفر')}</b><span>${rec?t('New best score','رقم قياسي جديد'):t('Score','النقاط')}</span></div></div>
  ${got.filter(Boolean).slice(0,1).map(b=>`<div class="got tile">${medal}<div>${AR()?'':`<b>${b[2]}</b> `}<span class="ar">${b[1]}</span><br>${t('New badge','وسام جديد')}</div></div>`).join('')}
  <div class="aya tile"><p class="q">${lv.q[0]}</p>${AR()?'':`<p>${lv.q[1]}</p>`}<small>${AR()?lv.q[3]:lv.q[2]}</small></div>
- ${nx?`<button class="big tile" id="nx">${t('Next stage','المرحلة التالية')}</button>`:''}<div class="row"><button class="sub tile" id="rp">${t('Play again','العب ثانية')}</button><button class="sub tile" id="mp">${t('Home','الرئيسية')}</button></div>`,[]);
- if(nx)$('nx').onclick=()=>lesson(n+1);$('rp').onclick=()=>play(n);$('mp').onclick=home}
+ ${nx?`<button class="big tile" id="nx">${t('Next stage','المرحلة التالية')}</button>`:''}<div class="row"><button class="sub tile" id="rp">${t('Play again','العب ثانية')}</button>${shareBtn()}<button class="sub tile" id="mp">${t('Home','الرئيسية')}</button></div>`,[]);
+ wireShare();if(nx)$('nx').onclick=()=>lesson(n+1);$('rp').onclick=()=>play(n);$('mp').onclick=home}
 /* game over: slow motion, tower falls, light drains, then the verdict */
 let slow=1;
 function over(why){G.over=1;const g=G,n=G.n,q=[...G.q];S.lost[n]=1;const rec=!G.free&&G.score>(S.best[n]||0);if(rec)S.best[n]=G.score;save();slow=.35;$('dim').className='on';while(lamps.some(l=>l.on))lampOut();
  for(const e of items){e.b.wakeUp();const m=e.b.mass;e.b.applyImpulse(V((Math.random()-.5)*5*m,Math.random()*4.5*m,(Math.random()*3+.5)*m),e.b.position)}
  noise(1.1,180,1.3);blip(330,55,1.1,.3);shake=.5;$('hint').hidden=true;
  setTimeout(()=>{if(g!==G||mode!='play')return;slow=1;$('ask').hidden=true;$('balls').hidden=true;
-  card(`<h2>${t('Game over','انتهت اللعبة')}</h2><p class="lead">${why}</p><div class="figs"><div><b>${G.score?num(G.score):t('0','صفر')}</b><span>${rec?t('New best score','رقم قياسي جديد'):t('Score','النقاط')}</span></div></div>${chips(q)}<button class="big tile" id="rp">${t('Play again','العب ثانية')}</button><div class="row"><button class="sub tile" id="ls">${t('Study','راجع')}</button><button class="sub tile" id="mp">${t('Home','الرئيسية')}</button></div>`,q,'over');
-  $('rp').onclick=()=>play(n,g.free);$('ls').onclick=()=>lesson(n);$('mp').onclick=home},1700)}
+  card(`<h2>${t('Game over','انتهت اللعبة')}</h2><p class="lead">${why}</p><div class="figs"><div><b>${G.score?num(G.score):t('0','صفر')}</b><span>${rec?t('New best score','رقم قياسي جديد'):t('Score','النقاط')}</span></div></div>${chips(q)}<button class="big tile" id="rp">${t('Play again','العب ثانية')}</button><div class="row"><button class="sub tile" id="ls">${t('Study','راجع')}</button>${shareBtn()}<button class="sub tile" id="mp">${t('Home','الرئيسية')}</button></div>`,q,'over');
+  wireShare();$('rp').onclick=()=>play(n,g.free);$('ls').onclick=()=>lesson(n);$('mp').onclick=home},1700)}
 const open=n=>n%3==0||S.stars[n-1];
 function nextLv(){for(let i=0;i<12;i++)if(!S.stars[i])return i;return 0}
 /* cover art: a night city seen through one great arch */
@@ -522,8 +523,17 @@ function home(){view={v:'home'};mode='home';$('dim').className='';show('home');c
  cover();$('gates').innerHTML=WORLDS.map((w,i)=>`<button class="gate" data-w="${i}"><canvas aria-hidden="true"></canvas>${tr(w.n)}<span class="pips">${[0,1,2].map(j=>`<i class="${S.stars[i*3+j]?'on':''}"></i>`).join('')}</span></button>`).join('');
  $('gates').querySelectorAll('canvas').forEach(gate);$('gates').querySelectorAll('button').forEach(b=>b.onclick=()=>pickLevel(+b.dataset.w));snd()}
 const snd=()=>$('bSnd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z${S.mute?'M17 9l5 6m0-6l-5 6':'M17 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14'}"/></svg>${S.mute?t('Sound off','الصوت مغلق'):t('Sound on','الصوت يعمل')}`;
+/* share a score: the phone's share sheet on our site, WhatsApp elsewhere */
+const SITE='https://arabexinternational.com/fanoos/',onSite=/(^|\.)arabexinternational\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+const shareText=()=>t(`I scored ${G.score} in Fanoos, the game for learning Arabic. Can you beat me? ${SITE}`,`أحرزتُ ${num(G.score)} نقطة في فانوس، لعبة تعلّم العربية. هل تتفوّق عليّ؟ ${SITE}`);
+const shareBtn=()=>G.score?`<a class="sub tile" id="sh" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareText())}">${t('Share','شارك')}</a>`:'';
+const wireShare=()=>{const a=$('sh');if(a)a.onclick=e=>{if(onSite&&navigator.share){e.preventDefault();navigator.share({text:shareText()}).catch(()=>{})}}};
+/* install on the home screen: shown only when the browser offers it */
+let inst;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('bInst').hidden=false});addEventListener('appinstalled',()=>{$('bInst').hidden=true});
+$('bInst').onclick=async()=>{if(!inst)return;inst.prompt();await inst.userChoice.catch(()=>{});inst=0;$('bInst').hidden=true};
+if(onSite&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* language: English or Arabic, right to left */
-function applyLang(){const d=document.documentElement;d.lang=t('en','ar');d.dir=t('ltr','rtl');$('ttl').textContent=t('Fanoos','فانوس');$('lang').textContent=t('العربية','English');$('lang').lang=t('ar','en');$('tag').textContent=t('Find the answer before the lanterns go out','جِد الجواب قبل أن تنطفئ الفوانيس');$('cont').textContent=t('Play','العب');$('lBook').textContent=t('Words','الكلمات');$('lBadge').textContent=t('Badges','الأوسمة');$('hint').textContent=t('Tap the right block','اضغط على المكعّب الصحيح');$('bHome').ariaLabel=t('Home','الرئيسية');$('bRe').ariaLabel=t('Restart','إعادة')}
+function applyLang(){const d=document.documentElement;d.lang=t('en','ar');d.dir=t('ltr','rtl');$('ttl').textContent=t('Fanoos','فانوس');$('lang').textContent=t('العربية','English');$('lang').lang=t('ar','en');$('tag').textContent=t('Find the answer before the lanterns go out','جِد الجواب قبل أن تنطفئ الفوانيس');$('cont').textContent=t('Play','العب');$('lInst').textContent=t('Install','تثبيت');$('lBook').textContent=t('Words','الكلمات');$('lBadge').textContent=t('Badges','الأوسمة');$('hint').textContent=t('Tap the right block','اضغط على المكعّب الصحيح');$('bHome').ariaLabel=t('Home','الرئيسية');$('bRe').ariaLabel=t('Restart','إعادة')}
 $('lang').onclick=()=>{S.lang=AR()?'en':'ar';save();applyLang();home()};
 $('cont').onclick=()=>lesson(nextLv());
 $('bSnd').onclick=()=>{S.mute=S.mute?0:1;save();snd()};
