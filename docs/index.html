@@ -37,6 +37,7 @@ h1,h2,p{margin:0}
 #lamp{width:min(62vw,31vh,300px);flex:none;margin-top:-6px;transform-origin:50% 0;animation:sway 6s ease-in-out infinite;overflow:visible}
 @keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
 #home h1{font-weight:800;font-size:clamp(50px,16vw,72px);line-height:1.25;margin-top:auto;padding:0 12px;background:linear-gradient(#fffdf5 30%,#ffd98a 62%,#e79a1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #5a2f00) drop-shadow(0 8px 18px #000a)}
+#ttl2{font:700 clamp(25px,7.6vw,34px)/1.35 Ruqaa,Bhaijaan,serif;color:#ffd98a;margin:-16px 0 8px;text-shadow:0 2px 6px #000a}[dir=rtl] #ttl2{display:none}
 #tag{font-size:16px;font-weight:500;color:#d5ebe6;text-align:center;margin:-6px 0 16px}
 #gates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;max-width:460px;align-items:start}
 .gate{padding:0;display:block;text-align:center;font-size:clamp(12px,3.35vw,13.5px);font-weight:600;line-height:1.25;color:#eef7f3}
@@ -83,6 +84,7 @@ a.sub{display:grid;place-items:center;color:inherit;text-decoration:none}
   </svg>
   <button id="lang" class="tile"></button>
   <h1 id="ttl">Fanoos</h1>
+  <p id="ttl2" lang="ar" dir="rtl">فانوس</p>
   <p id="tag"></p>
   <div id="gates"></div>
   <button class="big tile" id="cont"></button>
