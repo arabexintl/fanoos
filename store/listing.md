@@ -1,0 +1,46 @@
+# English (en-US)
+**App name:** Fanoos: Learn Arabic by Play
+**Short description:** Aim, hit and hear Arabic letters, words, numbers and good character.
+**Full description:**
+Read the clue. Find the Arabic block. Hit it before the lanterns go out.
+
+Fanoos turns Arabic practice into a quick aiming game. Every block you hit says its name aloud, so you see, choose and hear each word.
+
+FOUR WORLDS, TWELVE STAGES
+• Letters: all 28 letters of the Arabic alphabet
+• Words: nature, learning and food
+• Numbers: one to ten, then numbers every Muslim learns, such as the daily prayers and the surahs of the Quran
+• Character: smash lying, envy and arrogance, and protect truth, patience and mercy
+
+HOW IT PLAYS
+• Three lanterns are your lives, and a star-shaped clock counts down
+• Answer quickly and in a row for a higher score
+• A practice mode without a timer for beginners
+• Eight badges named after values such as patience, excellence and avoiding waste
+• A Quran verse after each stage
+• A word book that lets you hear every word again
+
+Play in English, or entirely in Arabic with clues written as short Arabic definitions.
+
+Free, with no ads and no account. Works without internet.
+
+Designed by Arabex Tech Solutions.
+
+# Arabic (ar)
+**App name:** فانوس: تعلّم العربية باللعب
+**Short description:** صوّب واسمع الحروف والكلمات والأعداد والأخلاق الحسنة بالعربية.
+**Full description:**
+اقرأ التلميح، وجِد المكعّب العربي الصحيح، وأصِبه قبل أن تنطفئ الفوانيس.
+
+فانوس لعبة تصويب سريعة لتعلّم العربية، وكل مكعّب تصيبه ينطق اسمه بصوت واضح.
+
+• الحروف: حروف العربية الثمانية والعشرون
+• الكلمات: الطبيعة والتعلّم والطعام
+• الأعداد: من واحد إلى عشرة، وأعداد يحتاج إليها كل مسلم
+• الأخلاق: حطّم الكذب والحسد والكبر، واحفظ الصدق والصبر والرحمة
+
+ثلاثة فوانيس، ووقت محدود، وأوسمة بأسماء القيم، وآية كريمة بعد كل مرحلة، ودفتر كلمات تسمعها متى شئت، وتدريب بلا وقت للمبتدئين.
+
+مجانية، بلا إعلانات ولا حساب، وتعمل دون إنترنت.
+
+من تصميم Arabex Tech Solutions.

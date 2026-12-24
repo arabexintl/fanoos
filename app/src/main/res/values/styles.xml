@@ -1,0 +1,6 @@
+<resources>
+    <color name="night">#031D24</color>
+    <style name="Fanoos" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+    </style>
+</resources>
