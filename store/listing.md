@@ -25,6 +25,7 @@ Play in English, or entirely in Arabic with clues written as short Arabic defini
 Free, with no ads and no account. Works without internet.
 
 Designed by Arabex Tech Solutions.
+Voice: elevenlabs.io
 
 # Arabic (ar)
 **App name:** فانوس: تعلّم العربية باللعب
@@ -44,3 +45,4 @@ Designed by Arabex Tech Solutions.
 مجانية، بلا إعلانات ولا حساب، وتعمل دون إنترنت.
 
 من تصميم Arabex Tech Solutions.
+الصوت: elevenlabs.io
