@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#031d24">
 <meta property="og:title" content="Fanoos: Learn Arabic by Play"><meta property="og:description" content="Aim, hit and hear Arabic letters, words, numbers and good character."><meta property="og:image" content="https://arabexinternational.com/fanoos/share.png"><meta property="og:url" content="https://arabexinternational.com/fanoos/">
-<meta name="claude:search" content="A simple timed 3D aiming game, in English or fully in Arabic, for learning Arabic letters, words, numbers and Islamic character. The player hears an Arabic word, finds the block where it is written and hits it, then sees its meaning. Three hanging lanterns are the lives; when they go out it is game over. Four painted arch gates lead to twelve stages, with a word book, value badges and a Quran verse after each stage.">
+<meta name="claude:search" content="A simple timed 3D aiming game, in English or fully in Arabic, for learning Arabic letters, words, numbers and Islamic character. The player hears an Arabic word, finds the block where it is written and hits it, then sees its meaning. Three hanging lanterns are the lives; when they go out it is game over. Five painted arch gates lead to fifteen stages, with a word book, value badges and a Quran verse after each stage.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="fonts-2.css">
 <style>
@@ -38,8 +38,8 @@ h1,h2,p{margin:0}
 @keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
 #home h1{font-weight:800;font-size:clamp(50px,16vw,72px);line-height:1.25;margin-top:auto;padding:0 12px;background:linear-gradient(#fffdf5 30%,#ffd98a 62%,#e79a1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #5a2f00) drop-shadow(0 8px 18px #000a)}
 #tag{font-size:16px;font-weight:500;color:#d5ebe6;text-align:center;margin:-6px 0 16px}
-#gates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:460px;align-items:start}
-.gate{padding:0;display:block;text-align:center;font-size:13px;font-weight:600;line-height:1.25;color:#eef7f3}
+#gates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;max-width:460px;align-items:start}
+.gate{padding:0;display:block;text-align:center;font-size:clamp(12px,3.35vw,13.5px);font-weight:600;line-height:1.25;color:#eef7f3}
 .gate canvas{display:block;width:100%;aspect-ratio:400/424;filter:drop-shadow(0 6px 10px #0008);margin-bottom:6px;transition:transform .15s}
 .gate:active canvas{transform:scale(.95)}
 .pips{display:flex;justify-content:center;gap:4px;margin-top:5px}.pips i{width:7px;height:7px;transform:rotate(45deg);background:#ffffff38}.pips .on{background:var(--gold)}
@@ -58,7 +58,7 @@ a.sub{display:grid;place-items:center;color:inherit;text-decoration:none}
 #credit b{color:var(--ivory);font-weight:700;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:4px}
 #vc{font-size:13px;color:#8fb9b8;line-height:1.2;margin:-6px 0 6px;flex:none}
 #credit:focus-visible{outline:3px solid var(--gold)}
-@media(min-width:760px){#gates{max-width:520px}.gate{font-size:15px}}
+@media(min-width:760px){#gates{max-width:580px}.gate{font-size:15px}}
 #lang{position:absolute!important;top:10px;inset-inline-end:10px;z-index:2;--c:#0b4750;--r:8px;min-height:44px;padding:0 16px;font-weight:700;font-size:16px;color:#ffe3a1}
 [dir=rtl] #ttl{font-family:Ruqaa,Bhaijaan;font-weight:700;line-height:1.5;margin-bottom:-6px}[dir=rtl] #bHome svg{transform:scaleX(-1)}[dir=rtl]{word-spacing:.04em}
 </style>
@@ -183,8 +183,11 @@ const WORLDS=[
  {n:['Letters','الحروف'],dk:'#073f47',wall:'#0f7078',wt:'#0a7d86',sun:'#fff3d8',t:['#0a5f6b','#17b3a6','#f7b42c'],ask:['Find this letter','أين هذا الحرف؟']},
  {n:['Words','الكلمات'],dk:'#5e1a1f',wall:'#b04a28',wt:'#0f7f83',sun:'#ffe2b0',t:['#a3341c','#f08a3c','#f7b42c'],ask:['Find this word','ما هذه الكلمة؟']},
  {n:['Numbers','الأعداد'],dk:'#10154a',wall:'#2b3a94',wt:'#1b3aa6',sun:'#dde4ff',t:['#1f2f8c','#5b83ea','#f7b42c'],ask:['Find the number','أين العدد الصحيح؟']},
- {n:['Character','الأخلاق'],dk:'#3a1034',wall:'#8a2560',wt:'#7a2a86',sun:'#ffe3dc',t:['#97164f','#ee6f98','#f7b42c'],ask:['Smash this bad trait','حطّم هذا الخُلُق السيّئ']}
+ {n:['Character','الأخلاق'],dk:'#3a1034',wall:'#8a2560',wt:'#7a2a86',sun:'#ffe3dc',t:['#97164f','#ee6f98','#f7b42c'],ask:['Smash this bad trait','حطّم هذا الخُلُق السيّئ']},
+ {n:['Everyday','حولنا'],dk:'#0f3a24',wall:'#2b7a45',wt:'#1a8f7a',sun:'#fff6d8',t:['#1d6a3a','#7cc452','#f7b42c'],ask:['Find this word','ما هذه الكلمة؟']}
 ];
+/* order on the home screen and of play; a world's stages are its index*3, +1, +2 */
+const ORDER=[0,4,1,2,3],SEQ=ORDER.flatMap(w=>[w*3,w*3+1,w*3+2]);
 const LV=[
  {t:['Alif to Khaa','من الألف إلى الخاء'],ask:3,g:['.TT.','TwwT'],
   p:L('ا,Alif,ألف|ب,Baa,باء|ت,Taa,تاء|ث,Thaa,ثاء|ج,Jeem,جيم|ح,Haa (ḥ),حاء|خ,Khaa,خاء'),
@@ -221,7 +224,16 @@ const LV=[
   q:['وَلَا يَغْتَب بَّعْضُكُم بَعْضًا','And do not backbite one another.','From Al-Hujurat 49:12','من سورة الحجرات ٤٩:١٢']},
  {t:['Patience and humility','الصبر والتواضع'],ask:5,g:['.TT.','----','TTBT','----','TTTT'],f:['g..g'],
   p:L('الكِبْر,Arrogance,الكبر,bad,ردّ الحق واحتقار الناس|الغَضَب,Anger,الغضب,bad,ثورة النفس وعدم ضبطها|البُخْل,Miserliness,البخل,bad,منع المال مع القدرة|الكَسَل,Laziness,الكسل,bad,التثاقل عن العمل|الإِسْرَاف,Wastefulness,الإسراف,bad,تجاوز الحدّ في الإنفاق|الصَّبْر,Patience,الصبر,good,الثبات عند الشدّة|الشُّكْر,Gratitude,الشكر,good,الاعتراف بالنعمة|التَّوَاضُع,Humility,التواضع,good,لين الجانب مع الناس|الكَرَم,Generosity,الكرم,good,البذل والعطاء'),
-  q:['إِنَّ ٱللَّهَ مَعَ ٱلصَّـٰبِرِينَ','Surely Allah is with the patient.','From Al-Baqarah 2:153','من سورة البقرة ٢:١٥٣']}
+  q:['إِنَّ ٱللَّهَ مَعَ ٱلصَّـٰبِرِينَ','Surely Allah is with the patient.','From Al-Baqarah 2:153','من سورة البقرة ٢:١٥٣']},
+ {t:['Colours','الألوان'],ask:4,g:['.TT.','TwwT','----','w..w'],
+  p:L('أَحْمَر,Red,أحمر,,لون الطماطم|أَزْرَق,Blue,أزرق,,لون البحر|أَخْضَر,Green,أخضر,,لون العشب|أَصْفَر,Yellow,أصفر,,لون الليمون|أَبْيَض,White,أبيض,,لون الثلج|أَسْوَد,Black,أسود,,لون الفحم|بُنِّيّ,Brown,بني,,لون الخشب|بُرْتُقَالِيّ,Orange,برتقالي,,لون الجزر'),
+  q:['وَمِنْ ءَايَـٰتِهِۦ خَلْقُ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضِ وَٱخْتِلَـٰفُ أَلْسِنَتِكُمْ وَأَلْوَٰنِكُمْ','Among His signs are the creation of the heavens and the earth, and the variety of your languages and colours.','From Ar-Rum 30:22','من سورة الروم ٣٠:٢٢']},
+ {t:['Body','الجسم'],ask:4,g:['T..T','wTTw','----','g..g'],
+  p:L('رَأْس,Head,رأس,,فيه الوجه والعقل|عَيْن,Eye,عين,,نرى بها|أُذُن,Ear,أذن,,نسمع بها|أَنْف,Nose,أنف,,نشمّ به|فَم,Mouth,فم,,نأكل ونتكلّم به|يَد,Hand,يد,,نكتب بها|قَدَم,Foot,قدم,,نمشي بها|قَلْب,Heart,قلب,,ينبض في الصدر'),
+  q:['وَجَعَلَ لَكُمُ ٱلسَّمْعَ وَٱلْأَبْصَـٰرَ وَٱلْأَفْـِٔدَةَ ۙ لَعَلَّكُمْ تَشْكُرُونَ','He gave you hearing, sight and hearts, so that you may be thankful.','From An-Nahl 16:78','من سورة النحل ١٦:٧٨']},
+ {t:['Animals','الحيوانات'],ask:5,g:['TT.T','----','TwBT'],f:['.g..'],
+  p:L('قِطَّة,Cat,قطة,,تموء وتصيد الفأر|جَمَل,Camel,جمل,,سفينة الصحراء|حِصَان,Horse,حصان,,يركبه الفارس|طَائِر,Bird,طائر,,له جناحان ويطير|سَمَكَة,Fish,سمكة,,تعيش في الماء|أَسَد,Lion,أسد,,ملك الغابة|بَقَرَة,Cow,بقرة,,تعطينا الحليب|فِيل,Elephant,فيل,,له خرطوم طويل'),
+  q:['أَفَلَا يَنظُرُونَ إِلَى ٱلْإِبِلِ كَيْفَ خُلِقَتْ','Do they not look at the camels, how they were created?','Al-Ghashiyah 88:17','الغاشية ٨٨:١٧']}
 ];
 const BADGES=[
  ['ilm','طَالِبُ العِلْم','Seeker of knowledge',['Collect 25 words','اجمع ٢٥ كلمة'],()=>[Object.keys(S.words).length,25]],
@@ -231,7 +243,7 @@ const BADGES=[
  ['amana','الأَمَانَة','Trustworthiness',['Win a character stage without hitting a good trait','فُز في مرحلة الأخلاق دون إصابة خُلُق حسن']],
  ['muraja','المُرَاجَعَة','Revision',['Replay a stage you have won and win again','أعِد مرحلة فزت بها وفُز ثانية']],
  ['istiqama','الاِسْتِقَامَة','Consistency',['Play on three different days','العب في ثلاثة أيام مختلفة'],()=>[S.days.length,3]],
- ['shukr','الشُّكْر','Gratitude',['Complete all 12 stages','أكمل المراحل الاثنتي عشرة'],()=>[Object.keys(S.stars).length,12]]
+ ['shukr','الشُّكْر','Gratitude',['Complete every stage','أكمل جميع المراحل'],()=>[Object.keys(S.stars).length,LV.length]]
 ];
 
 /* ---------- state ---------- */
@@ -250,8 +262,8 @@ function noise(d,f,v,ty='lowpass'){if(S.mute||!AC)return;const n=AC.sampleRate*d
  const s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;q.type=ty;q.frequency.value=f;g.gain.value=v;s.connect(q).connect(g).connect(AC.destination);s.start()}
 function blip(f1,f2,d,v){if(S.mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start();o.stop(t+d)}
 /* recorded Arabic pronunciations: one file, cut by the times in VO */
-const VO={"ألف":[0.18,0.756],"باء":[1.085,0.736],"تاء":[1.97,0.606],"ثاء":[2.726,0.696],"جيم":[3.571,0.796],"حاء":[4.517,0.696],"خاء":[5.362,0.716],"دال":[6.227,0.826],"ذال":[7.202,0.846],"راء":[8.197,0.696],"زاي":[9.043,0.776],"سين":[9.968,0.816],"شين":[10.933,0.806],"صاد":[11.888,0.895],"ضاد":[12.933,0.716],"طاء":[13.798,0.586],"ظاء":[14.534,0.726],"عين":[15.409,0.776],"غين":[16.334,0.806],"فاء":[17.289,0.686],"قاف":[18.125,0.796],"كاف":[19.07,0.796],"لام":[20.015,0.786],"ميم":[20.95,0.796],"نون":[21.895,0.806],"هاء":[22.85,0.646],"واو":[23.646,0.816],"ياء":[24.611,0.676],"شمس":[25.436,0.984],"قمر":[26.57,0.705],"ماء":[27.424,0.715],"شجرة":[28.289,0.865],"سماء":[29.303,0.855],"أرض":[30.307,0.515],"بحر":[30.972,0.805],"جبل":[31.926,0.795],"كتاب":[32.87,0.924],"قلم":[33.944,0.595],"مدرسة":[34.689,0.974],"درس":[35.813,0.924],"معلّم":[36.887,0.885],"طالب":[37.921,0.655],"بيت":[38.725,0.855],"باب":[39.729,0.675],"خبز":[40.554,0.805],"تمر":[41.508,0.645],"لبن":[42.302,0.705],"عسل":[43.157,0.725],"فاكهة":[44.031,0.915],"لحم":[45.095,0.735],"أرز":[45.98,0.765],"ملح":[46.894,0.845],"واحد":[47.888,0.765],"اثنان":[48.802,0.835],"ثلاثة":[49.786,0.934],"أربعة":[50.87,0.845],"خمسة":[51.864,0.845],"ستة":[52.858,0.855],"سبعة":[53.863,0.845],"ثمانية":[54.857,0.984],"تسعة":[55.99,0.745],"عشرة":[56.885,0.835],"مئة وأربعة عشر":[57.869,1.992],"ثلاثون":[60.01,0.954],"اثنا عشر":[61.114,1.084],"أربعون":[62.348,0.875],"ثلاثة وستون":[63.372,1.653],"الكذب":[65.174,0.825],"الخيانة":[66.148,1.094],"الغش":[67.392,1.004],"الصدق":[68.546,0.934],"الأمانة":[69.629,1.064],"الوفاء":[70.843,0.954],"الغيبة":[71.947,0.974],"النميمة":[73.071,1.024],"الحسد":[74.244,0.865],"السخرية":[75.258,1.134],"الرحمة":[76.542,0.974],"الأخوة":[77.666,1.084],"التعاون":[78.899,1.124],"الكبر":[80.173,0.885],"الغضب":[81.207,0.815],"البخل":[82.171,0.915],"الكسل":[83.235,0.934],"الإسراف":[84.319,1.184],"الصبر":[85.652,0.885],"الشكر":[86.686,0.865],"التواضع":[87.7,1.134],"الكرم":[88.984,0.855]};let vbuf,vsrc,vraw;
-const getVoice=()=>vraw=vraw||fetch('voice-2.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject());getVoice().catch(()=>vraw=0);
+const VO={"ألف":[0.18,0.756],"باء":[1.085,0.736],"تاء":[1.97,0.606],"ثاء":[2.726,0.696],"جيم":[3.571,0.796],"حاء":[4.517,0.696],"خاء":[5.362,0.716],"دال":[6.227,0.826],"ذال":[7.202,0.846],"راء":[8.197,0.696],"زاي":[9.043,0.776],"سين":[9.968,0.816],"شين":[10.933,0.806],"صاد":[11.888,0.895],"ضاد":[12.933,0.716],"طاء":[13.798,0.586],"ظاء":[14.534,0.726],"عين":[15.409,0.776],"غين":[16.334,0.806],"فاء":[17.289,0.686],"قاف":[18.125,0.796],"كاف":[19.07,0.796],"لام":[20.015,0.786],"ميم":[20.95,0.796],"نون":[21.895,0.806],"هاء":[22.85,0.646],"واو":[23.646,0.816],"ياء":[24.611,0.676],"شمس":[25.436,0.984],"قمر":[26.57,0.705],"ماء":[27.424,0.715],"شجرة":[28.289,0.865],"سماء":[29.303,0.855],"أرض":[30.307,0.515],"بحر":[30.972,0.805],"جبل":[31.926,0.795],"كتاب":[32.87,0.924],"قلم":[33.944,0.595],"مدرسة":[34.689,0.974],"درس":[35.813,0.924],"معلّم":[36.887,0.885],"طالب":[37.921,0.655],"بيت":[38.725,0.855],"باب":[39.729,0.675],"خبز":[40.554,0.805],"تمر":[41.508,0.645],"لبن":[42.302,0.705],"عسل":[43.157,0.725],"فاكهة":[44.031,0.915],"لحم":[45.095,0.735],"أرز":[45.98,0.765],"ملح":[46.894,0.845],"واحد":[47.888,0.765],"اثنان":[48.802,0.835],"ثلاثة":[49.786,0.934],"أربعة":[50.87,0.845],"خمسة":[51.864,0.845],"ستة":[52.858,0.855],"سبعة":[53.863,0.845],"ثمانية":[54.857,0.984],"تسعة":[55.99,0.745],"عشرة":[56.885,0.835],"مئة وأربعة عشر":[57.869,1.992],"ثلاثون":[60.01,0.954],"اثنا عشر":[61.114,1.084],"أربعون":[62.348,0.875],"ثلاثة وستون":[63.372,1.653],"الكذب":[65.174,0.825],"الخيانة":[66.148,1.094],"الغش":[67.392,1.004],"الصدق":[68.546,0.934],"الأمانة":[69.629,1.064],"الوفاء":[70.843,0.954],"الغيبة":[71.947,0.974],"النميمة":[73.071,1.024],"الحسد":[74.244,0.865],"السخرية":[75.258,1.134],"الرحمة":[76.542,0.974],"الأخوة":[77.666,1.084],"التعاون":[78.899,1.124],"الكبر":[80.173,0.885],"الغضب":[81.207,0.815],"البخل":[82.171,0.915],"الكسل":[83.235,0.934],"الإسراف":[84.319,1.184],"الصبر":[85.652,0.885],"الشكر":[86.686,0.865],"التواضع":[87.7,1.134],"الكرم":[88.984,0.855],"أحمر":[89.988,0.765],"أزرق":[90.902,0.895],"أخضر":[91.946,0.775],"أصفر":[92.87,0.765],"أبيض":[93.785,0.695],"أسود":[94.629,0.705],"بني":[95.483,0.825],"برتقالي":[96.458,1.024],"رأس":[97.631,0.905],"أذن":[98.685,0.655],"أنف":[99.49,0.805],"فم":[100.444,0.655],"يد":[101.248,0.735],"قدم":[102.133,0.695],"قلب":[102.977,0.585],"قطة":[103.712,0.715],"جمل":[104.576,0.745],"حصان":[105.471,0.795],"طائر":[106.415,0.735],"سمكة":[107.299,0.875],"أسد":[108.323,0.645],"بقرة":[109.118,0.845],"فيل":[110.112,0.795]};let vbuf,vsrc,vraw;
+const getVoice=()=>vraw=vraw||fetch('voice-3.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject());getVoice().catch(()=>vraw=0);
 const loadVoice=()=>{if(vbuf||!AC)return;vbuf=1;getVoice().then(b=>new Promise((y,n)=>AC.decodeAudioData(b,y,n))).then(b=>vbuf=b).catch(()=>{vbuf=0;vraw=0})};
 function say(t){if(S.mute||!AC)return;const c=VO[t];if(!c||!vbuf||vbuf===1){/* not recorded yet: use the device's Arabic voice if it has one */try{const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.8;speechSynthesis.speak(u)}}catch(e){}return}try{vsrc&&vsrc.stop()}catch(e){}vsrc=AC.createBufferSource();const g=AC.createGain();g.gain.value=1.5;vsrc.buffer=vbuf;vsrc.connect(g).connect(AC.destination);vsrc.start(0,c[0],c[1])}
 /* knocks: each material has its own voice */
@@ -272,7 +284,7 @@ function dome(g,x,y,w,h){g.fillRect(x,y-h*.45,w,h*.45);const c=x+w/2,b=y-h*.45;g
 function tower(g,x,y,w,h){g.fillRect(x,y-h,w,h);g.fillRect(x-w*.3,y-h*.86,w*1.6,h*.035);g.fillRect(x-w*.2,y-h,w*1.4,h*.03);g.beginPath();g.moveTo(x,y-h);g.quadraticCurveTo(x+w*.5,y-h*1.25,x+w,y-h);g.fill()}
 function ridge(g,w,h,y,a,n,p,c1,c2){const q=g.createLinearGradient(0,y-a,0,h);q.addColorStop(0,c1);q.addColorStop(1,c2);g.fillStyle=q;g.beginPath();g.moveTo(0,h);for(let i=0;i<=60;i++){const x=i/60;g.lineTo(x*w,y-Math.sin(x*n+p)*a-Math.sin(x*n*2.3+p*2)*a*.35)}g.lineTo(w,h);g.fill()}
 function glow(g,x,y,r,c){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,c.slice(0,7)+'00');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}
-function scene(g,w,h,k){const q=g.createLinearGradient(0,0,0,h*.85);[['#0a7f9c','#56d3cf','#fff1b8'],['#8e1f3f','#f0653a','#ffd27a'],['#0b1040','#2b3b96','#8a7fd6'],['#3a1152','#c0357a','#ffb199']][k].forEach((c,i)=>q.addColorStop(i/2,c));g.fillStyle=q;g.fillRect(0,0,w,h);
+function scene(g,w,h,k){const q=g.createLinearGradient(0,0,0,h*.85);[['#0a7f9c','#56d3cf','#fff1b8'],['#8e1f3f','#f0653a','#ffd27a'],['#0b1040','#2b3b96','#8a7fd6'],['#3a1152','#c0357a','#ffb199'],['#2f9fe0','#9fdcf0','#fff6cf']][k].forEach((c,i)=>q.addColorStop(i/2,c));g.fillStyle=q;g.fillRect(0,0,w,h);
  const u=h/100,rep=(n,f)=>{for(let i=0;i<n;i++)f(w*(i+.5)/n,i)};
  if(k==0){glow(g,w*.5,h*.5,h*.45,'#fffbe0e6');rep(Math.max(2,w/h*4|0),(x,i)=>{g.fillStyle='#ffffffb0';for(let j=0;j<4;j++){g.beginPath();g.ellipse(x+(j-1.5)*5*u,(26+i*13%22)*u-(j==1||j==2?2*u:0),5*u,2.6*u,0,0,7);g.fill()}});
   ridge(g,w,h,64*u,5*u,9,1,'#6fc4b8','#4fb0a8');g.fillStyle='#2f9296';rep(Math.ceil(w/h*2),x=>{dome(g,x-13*u,74*u,20*u,26*u);tower(g,x+11*u,74*u,3.4*u,36*u)});
@@ -284,6 +296,10 @@ function scene(g,w,h,k){const q=g.createLinearGradient(0,0,0,h*.85);[['#0a7f9c',
   const m=w*.5+13*u;glow(g,m,36*u,34*u,'#fff0b066');g.fillStyle='#ffedb0';g.beginPath();g.arc(m,36*u,10*u,.325,4.686);g.arc(m+4.6*u,32.6*u,8.2*u,4.077,.934,true);g.fill();
   ridge(g,w,h,66*u,7*u,8,2,'#4a49a8','#2c2d7c');g.fillStyle='#1c1f63';rep(Math.ceil(w/h*3),(x,i)=>{dome(g,x-10*u,82*u,16*u,(24+i%2*8)*u);tower(g,x+9*u,82*u,3*u,(40-i%2*10)*u)});g.fillStyle='#ffd05a';for(let i=0;i<40*w/h;i++)g.fillRect(i*83.7%w,(72+i*7%10)*u,.9*u,1.7*u);
   ridge(g,w,h,82*u,2*u,9,1,'#151850','#0a0c33')}
+ if(k==4){glow(g,w*.72,h*.3,h*.34,'#fff7c8e6');g.lineWidth=2.1*u;['#e0245e','#f7842c','#f7d02c','#4fbf5a','#2f8fe0','#7a4fd0'].forEach((c,i)=>{g.globalAlpha=.62;g.strokeStyle=c;g.beginPath();g.arc(w*.5,82*u,(52-i*2.1)*u,Math.PI,0);g.stroke()});g.globalAlpha=1;
+  rep(Math.max(2,w/h*3|0),(x,i)=>{g.fillStyle='#ffffffd0';for(let j=0;j<4;j++){g.beginPath();g.ellipse(x+(j-1.5)*5*u,(20+i*11%16)*u-(j==1||j==2?2*u:0),5*u,2.7*u,0,0,7);g.fill()}});
+  ridge(g,w,h,64*u,5*u,7,2,'#a5d86a','#6fb64a');rep(Math.ceil(w/h*3),(x,i)=>{const X=x+(i%2?4:-4)*u,H=(13+i%3*2)*u;g.fillStyle=['#fff1d6','#ffd9b0','#f7e3ff'][i%3];g.fillRect(X-8*u,80*u-H,16*u,H);g.fillStyle=['#d9512c','#b3123f','#1c7f86'][i%3];g.beginPath();g.moveTo(X-10*u,80*u-H);g.lineTo(X,70*u-H);g.lineTo(X+10*u,80*u-H);g.fill();g.fillStyle='#7a3f1c';arch(g,X-2.2*u,4.4*u,73*u,81*u);g.fill();g.fillStyle='#4fb3d8';g.fillRect(X-6.4*u,72*u,3*u,3.4*u);g.fillRect(X+3.4*u,72*u,3*u,3.4*u)});
+  ridge(g,w,h,80*u,2.5*u,9,1,'#5fae3f','#2f7d3b');rep(Math.ceil(w/h*3)+1,(x,i)=>{const X=x-9*u;g.fillStyle='#6b3f1c';g.fillRect(X-1*u,76*u,2*u,16*u);for(const[a,b,c]of[[-4,74,'#2c7a35'],[4,73,'#35913f'],[0,68,'#47a84c']]){g.fillStyle=c;g.beginPath();g.arc(X+a*u,b*u,6*u,0,7);g.fill()}});for(let i=0;i<50*w/h;i++){g.fillStyle=['#fff','#f7d02c','#ff6f9c'][i%3];star8(g,i*97.3%w,(88+i*5%11)*u,(.9+i%3*.4)*u);g.fill()}}
  if(k==3){glow(g,w*.5,h*.62,h*.5,'#ffe1c4e6');ridge(g,w,h,66*u,6*u,8,3,'#b8487f','#8b2a66');g.fillStyle='#7b2160';rep(Math.ceil(w/h*2),x=>{dome(g,x-11*u,78*u,22*u,32*u);tower(g,x+15*u,78*u,3*u,34*u);tower(g,x-18*u,78*u,3*u,34*u)});
   rep(Math.ceil(w/h*6),(x,i)=>{g.fillStyle=i%2?'#2a4a3f':'#35614d';g.beginPath();g.moveTo(x,(48+i%3*5)*u);g.quadraticCurveTo(x+6*u,78*u,x+2.5*u,92*u);g.lineTo(x-2.5*u,92*u);g.quadraticCurveTo(x-6*u,78*u,x,(48+i%3*5)*u);g.fill()});ridge(g,w,h,88*u,2*u,10,2,'#24513f','#12332c');
   for(let i=0;i<60*w/h;i++){g.fillStyle=['#ff5c8d','#ffd0dd','#f7b42c'][i%3];star8(g,i*97.3%w,(87+i*5%11)*u,(1+i%3*.5)*u);g.fill()}}}
@@ -461,9 +477,9 @@ function handle(){const ev=events;events=[];for(const[o,e]of ev){if(e.dead)conti
 /* ---------- difficulty ----------
    time: multiplies TIME, balls: spare balls, help: when the clue appears (share of time left), pts: score */
 const LEVELS={practice:{n:['Practice','تدريب'],time:1,balls:8,help:.5,pts:0,d:['No timer','بلا وقت']},easy:{n:['Easy','سهل'],time:1.5,balls:6,help:.5,pts:1,d:['More time and help','وقت أطول ومساعدة']},hard:{n:['Hard','صعب'],time:1,balls:3,help:0,pts:2,d:['Less time, no help, double points','وقت أقل بلا مساعدة ونقاط مضاعفة']}};
-const LVL=()=>LEVELS[S.lvl]||LEVELS.easy,canMean=n=>n>2&&n<7;
+const LVL=()=>LEVELS[S.lvl]||LEVELS.easy,canMean=n=>(n>2&&n<7)||n>11;
 /* ---------- rules: clock, lanterns, score ---------- */
-const TIME=[20,18,16,20,18,16,16,20,20,20,16,14],LAMPS=3;
+const TIME=[20,18,16,20,18,16,16,20,20,20,16,14,20,18,16],LAMPS=3;
 {const p=[];for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,q=i%2?23.5:30;p.push((Math.cos(a)*q).toFixed(1)+' '+(Math.sin(a)*q).toFixed(1))}for(const i of['tb','tr'])$(i).setAttribute('d','M'+p.join('L')+'Z')}
 function judge(e,aimed){if(G.over)return;const it=e.it,cur=G.q[0],ok=it===cur||(!G.ear&&it[3]=='bad'&&G.q.includes(it)),p=e.b.position;if(!ok&&aimed!==cur)return;
  if(ok){S.words[it[0]]=1;save();G.q=G.q.filter(x=>x!==it);G.combo=Math.min(5,G.combo+1);S.miss[it[0]]=Math.max(0,(S.miss[it[0]]||0)-1);const pt=(100+(G.free?0:Math.ceil(G.t)*10))*G.combo*(LVL().pts||1);G.score+=pt;popAt(p,'+'+num(pt)+(G.combo>1?'  ×'+num(G.combo):''));
@@ -506,7 +522,7 @@ function lesson(n){view={v:'lesson',n};const lv=LV[n],w=n/3|0;mode='lesson';buil
 function pickLevel(w){card(`<h2>${tr(WORLDS[w].n)}</h2>${[0,1,2].map(j=>{const n=w*3+j,s=S.stars[n]||0;return`<button class="lvb tile" data-n="${n}" ${open(n)?'':'disabled'}><i>${num(j+1)}</i><span>${tr(LV[n].t)}</span><span>${[0,1,2].map(k=>star(k<s,18)).join('')}</span></button>`}).join('')}<div class="row"><button class="sub tile" id="mp">${t('Back','رجوع')}</button></div>`,[]);$('mp').onclick=home;$('cardIn').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>lesson(+b.dataset.n))}
 function earn(id){if(S.badges[id])return;S.badges[id]=1;return BADGES.find(b=>b[0]==id)}
 const medal=`<svg width="52" height="52" viewBox="-26 -26 52 52"><path d="M0-25 7-18H18V-7L25 0 18 7V18H7L0 25-7 18H-18V7L-25 0-18-7V-18H-7Z" fill="#f7b42c"/><circle r="13" fill="#073f47"/><path d="M0-9 2.6-6.3H6.3V-2.6L9 0 6.3 2.6V6.3H2.6L0 9-2.6 6.3H-6.3V2.6L-9 0-6.3-2.6V-6.3H-2.6Z" fill="#fff"/></svg>`;
-function win(){const n=G.n,lv=LV[n],again=S.stars[n],st=G.lamps,got=[],nx=n<11;
+function win(){const n=G.n,lv=LV[n],again=S.stars[n],st=G.lamps,got=[],nx=SEQ[SEQ.indexOf(n)+1];
  blip(660,1320,.35,.15);for(let i=0;i<4;i++)setTimeout(()=>burst(-2.4+i*1.6,4,1,PAINT,30,5),i*140);
  if(G.free){card(`<h2>${t('Good practice','تدريب جيّد')}</h2><p class="lead">${t('Now race the clock to earn stars.','والآن سابق الوقت لتجمع النجوم.')}</p><button class="big tile" id="rp">${t('Play with the timer','العب مع الوقت')}</button><div class="row"><button class="sub tile" id="mp">${t('Home','الرئيسية')}</button></div>`,[]);$('rp').onclick=()=>{S.lvl='easy';play(n)};$('mp').onclick=home;return}
  const bonus=G.lamps*100+G.left*20;G.score+=bonus;hud();const rec=G.score>(S.best[n]||0);if(rec)S.best[n]=G.score;
@@ -517,8 +533,8 @@ function win(){const n=G.n,lv=LV[n],again=S.stars[n],st=G.lamps,got=[],nx=n<11;
  <div class="figs"><div><b>${G.score?num(G.score):t('0','صفر')}</b><span>${rec?t('New best score','رقم قياسي جديد'):t('Score','النقاط')}</span></div></div>
  ${got.filter(Boolean).slice(0,1).map(b=>`<div class="got tile">${medal}<div>${AR()?'':`<b>${b[2]}</b> `}<span class="ar">${b[1]}</span><br>${t('New badge','وسام جديد')}</div></div>`).join('')}
  <div class="aya tile"><p class="q">${lv.q[0]}</p>${AR()?'':`<p>${lv.q[1]}</p>`}<small>${AR()?lv.q[3]:lv.q[2]}</small></div>
- ${nx?`<button class="big tile" id="nx">${t('Next stage','المرحلة التالية')}</button>`:''}<div class="row"><button class="sub tile" id="rp">${t('Play again','العب ثانية')}</button>${shareBtn()}<button class="sub tile" id="mp">${t('Home','الرئيسية')}</button></div>`,[]);
- wireShare();if(nx)$('nx').onclick=()=>lesson(n+1);$('rp').onclick=()=>play(n);$('mp').onclick=home}
+ ${nx!=null?`<button class="big tile" id="nx">${t('Next stage','المرحلة التالية')}</button>`:''}<div class="row"><button class="sub tile" id="rp">${t('Play again','العب ثانية')}</button>${shareBtn()}<button class="sub tile" id="mp">${t('Home','الرئيسية')}</button></div>`,[]);
+ wireShare();if(nx!=null)$('nx').onclick=()=>lesson(nx);$('rp').onclick=()=>play(n);$('mp').onclick=home}
 /* game over: slow motion, tower falls, light drains, then the verdict */
 let slow=1;
 function over(why){G.over=1;const g=G,n=G.n,q=[...G.q];S.lost[n]=1;const rec=!G.free&&G.score>(S.best[n]||0);if(rec)S.best[n]=G.score;save();slow=.35;$('dim').className='on';while(lamps.some(l=>l.on))lampOut();
@@ -528,7 +544,7 @@ function over(why){G.over=1;const g=G,n=G.n,q=[...G.q];S.lost[n]=1;const rec=!G.
   card(`<h2>${t('Game over','انتهت اللعبة')}</h2><p class="lead">${why}</p><div class="figs"><div><b>${G.score?num(G.score):t('0','صفر')}</b><span>${rec?t('New best score','رقم قياسي جديد'):t('Score','النقاط')}</span></div></div>${chips(q)}<button class="big tile" id="rp">${t('Play again','العب ثانية')}</button><div class="row"><button class="sub tile" id="ls">${t('Study','راجع')}</button>${shareBtn()}<button class="sub tile" id="mp">${t('Home','الرئيسية')}</button></div>`,q,'over');
   wireShare();$('rp').onclick=()=>play(n);$('ls').onclick=()=>lesson(n);$('mp').onclick=home},1700)}
 const open=n=>n%3==0||S.stars[n-1];
-function nextLv(){for(let i=0;i<12;i++)if(!S.stars[i])return i;return 0}
+function nextLv(){for(const i of SEQ)if(!S.stars[i])return i;return 0}
 /* cover art: a night city seen through one great arch */
 function cover(){const c=$('art'),d=Math.min(1.5,devicePixelRatio||1),w=c.width=innerWidth*d|0,h=c.height=innerHeight*d|0,g=c.getContext('2d'),aw=Math.min(w*.86,h*.62),x=(w-aw)/2,top=h*.035,u=aw/100;
  const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#052f38');q.addColorStop(1,'#031d24');g.fillStyle=q;g.fillRect(0,0,w,h);
@@ -539,8 +555,8 @@ function cover(){const c=$('art'),d=Math.min(1.5,devicePixelRatio||1),w=c.width=
  arch(g,x,aw,top,h);g.lineWidth=u*.8;g.strokeStyle='#f0b344';g.stroke();g.save();g.clip();const H=h*.74;g.translate(x,top);scene(g,aw,H,2);g.restore()}
 addEventListener('resize',()=>mode=='home'&&cover());
 function home(){view={v:'home'};mode='home';$('dim').className='';show('home');const nl=nextLv();
- cover();$('gates').innerHTML=WORLDS.map((w,i)=>`<button class="gate" data-w="${i}"><canvas aria-hidden="true"></canvas>${tr(w.n)}<span class="pips">${[0,1,2].map(j=>`<i class="${S.stars[i*3+j]?'on':''}"></i>`).join('')}</span></button>`).join('');
- $('gates').querySelectorAll('canvas').forEach(gate);$('gates').querySelectorAll('button').forEach(b=>b.onclick=()=>pickLevel(+b.dataset.w));snd()}
+ cover();$('gates').innerHTML=ORDER.map(i=>[WORLDS[i],i]).map(([w,i])=>`<button class="gate" data-w="${i}"><canvas aria-hidden="true"></canvas>${tr(w.n)}<span class="pips">${[0,1,2].map(j=>`<i class="${S.stars[i*3+j]?'on':''}"></i>`).join('')}</span></button>`).join('');
+ $('gates').querySelectorAll('canvas').forEach((c,i)=>gate(c,ORDER[i]));$('gates').querySelectorAll('button').forEach(b=>b.onclick=()=>pickLevel(+b.dataset.w));snd()}
 const snd=()=>$('bSnd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z${S.mute?'M17 9l5 6m0-6l-5 6':'M17 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14'}"/></svg>${S.mute?t('Sound off','الصوت مغلق'):t('Sound on','الصوت يعمل')}`;
 /* share a score: the phone's share sheet on our site, WhatsApp elsewhere */
 const SITE='https://arabexinternational.com/fanoos/',onSite=/(^|\.)arabexinternational\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);

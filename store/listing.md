@@ -6,8 +6,9 @@ Hear the word. Find it in Arabic. Hit it before the lanterns go out.
 
 Fanoos turns Arabic practice into a quick aiming game. A clear voice says an Arabic letter or word, you find where it is written, and then its meaning appears.
 
-FOUR WORLDS, TWELVE STAGES
+FIVE WORLDS, FIFTEEN STAGES
 • Letters: all 28 letters of the Arabic alphabet
+• Everyday: colours, body and animals
 • Words: nature, learning and food
 • Numbers: one to ten, then numbers every Muslim learns, such as the daily prayers and the surahs of the Quran
 • Character: smash lying, envy and arrogance, and protect truth, patience and mercy
@@ -15,7 +16,7 @@ FOUR WORLDS, TWELVE STAGES
 HOW IT PLAYS
 • Three lanterns are your lives, and a star-shaped clock counts down
 • Answer quickly and in a row for a higher score
-• A practice mode without a timer for beginners
+• Practice, easy and hard levels
 • Eight badges named after values such as patience, excellence and avoiding waste
 • A Quran verse after each stage
 • A word book that lets you hear every word again
@@ -36,6 +37,7 @@ Voice: elevenlabs.io
 فانوس لعبة تصويب سريعة لتعلّم العربية، تسمع الكلمة بصوت واضح ثم تبحث عنها مكتوبة.
 
 • الحروف: حروف العربية الثمانية والعشرون
+• حولنا: الألوان والجسم والحيوانات
 • الكلمات: الطبيعة والتعلّم والطعام
 • الأعداد: من واحد إلى عشرة، وأعداد يحتاج إليها كل مسلم
 • الأخلاق: حطّم الكذب والحسد والكبر، واحفظ الصدق والصبر والرحمة
