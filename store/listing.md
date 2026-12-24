@@ -1,10 +1,10 @@
 # English (en-US)
 **App name:** Fanoos: Learn Arabic by Play
-**Short description:** Aim, hit and hear Arabic letters, words, numbers and good character.
+**Short description:** Hear it, find it, hit it: Arabic letters, words, numbers and character.
 **Full description:**
-Read the clue. Find the Arabic block. Hit it before the lanterns go out.
+Hear the word. Find it in Arabic. Hit it before the lanterns go out.
 
-Fanoos turns Arabic practice into a quick aiming game. Every block you hit says its name aloud, so you see, choose and hear each word.
+Fanoos turns Arabic practice into a quick aiming game. A clear voice says an Arabic letter or word, you find where it is written, and then its meaning appears.
 
 FOUR WORLDS, TWELVE STAGES
 • Letters: all 28 letters of the Arabic alphabet
@@ -31,9 +31,9 @@ Voice: elevenlabs.io
 **App name:** فانوس: تعلّم العربية باللعب
 **Short description:** صوّب واسمع الحروف والكلمات والأعداد والأخلاق الحسنة بالعربية.
 **Full description:**
-اقرأ التلميح، وجِد المكعّب العربي الصحيح، وأصِبه قبل أن تنطفئ الفوانيس.
+اسمع الكلمة، وجِد مكعّبها، وأصِبه قبل أن تنطفئ الفوانيس.
 
-فانوس لعبة تصويب سريعة لتعلّم العربية، وكل مكعّب تصيبه ينطق اسمه بصوت واضح.
+فانوس لعبة تصويب سريعة لتعلّم العربية، تسمع الكلمة بصوت واضح ثم تبحث عنها مكتوبة.
 
 • الحروف: حروف العربية الثمانية والعشرون
 • الكلمات: الطبيعة والتعلّم والطعام
