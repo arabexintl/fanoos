@@ -2,6 +2,7 @@
 A free game for learning Arabic letters, words, numbers and good character, in English and Arabic. By Arabex Tech Solutions.
 
 - The game: `app/src/main/assets/index.html` (all lessons are near the top of the script)
+- Play online: https://arabexinternational.com/fanoos/ (the `docs` folder; copy the game files there after changing them)
 - Android app: built by GitHub Actions on every push. Download it from the run's Artifacts.
 - `fanoos-google-play` (signed .aab) is built once the secrets `KEYSTORE_B64` and `KEYSTORE_PASSWORD` exist.
 - Privacy policy: `docs/privacy.html`. Store text and pictures: `store/`
