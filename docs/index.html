@@ -39,10 +39,6 @@ h1,h2,p{margin:0}
 #home h1{font-weight:800;font-size:clamp(50px,16vw,72px);line-height:1.25;margin-top:auto;padding:0 12px;background:linear-gradient(#fffdf5 30%,#ffd98a 62%,#e79a1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #5a2f00) drop-shadow(0 8px 18px #000a)}
 #ttl2{font:700 clamp(25px,7.6vw,34px)/1.35 Ruqaa,Bhaijaan,serif;color:#ffd98a;margin:-16px 0 8px;text-shadow:0 2px 6px #000a}[dir=rtl] #ttl2{display:none}
 #tag{font-size:16px;font-weight:500;color:#d5ebe6;text-align:center;margin:-6px 0 16px}
-#gates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;max-width:460px;align-items:start}
-.gate{padding:0;display:block;text-align:center;font-size:clamp(12px,3.35vw,13.5px);font-weight:600;line-height:1.25;color:#eef7f3}
-.gate canvas{display:block;width:100%;aspect-ratio:400/424;filter:drop-shadow(0 6px 10px #0008);margin-bottom:6px;transition:transform .15s}
-.gate:active canvas{transform:scale(.95)}
 .pips{display:flex;justify-content:center;gap:4px;margin-top:5px}.pips i{width:7px;height:7px;transform:rotate(45deg);background:#ffffff38}.pips .on{background:var(--gold)}.pips:has(:nth-child(5)){gap:3px}.pips:has(:nth-child(5)) i{width:5px;height:5px}
 @keyframes pulse{50%{transform:scale(1.08)}}
 .big{--c:#fff0c2;position:relative;isolation:isolate;color:#3a2100;font-weight:800;font-size:21px;min-height:60px;width:100%;filter:drop-shadow(0 6px 12px #0006)}
@@ -59,7 +55,6 @@ a.sub{display:grid;place-items:center;color:inherit;text-decoration:none}
 #credit b{color:var(--ivory);font-weight:700;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:4px}
 #vc{font-size:13px;color:#8fb9b8;line-height:1.2;margin:-6px 0 6px;flex:none}
 #credit:focus-visible{outline:3px solid var(--gold)}
-@media(min-width:760px){#gates{max-width:580px}.gate{font-size:15px}}
 #lang{position:absolute!important;top:10px;inset-inline-end:10px;z-index:2;--c:#0b4750;--r:8px;min-height:44px;padding:0 16px;font-weight:700;font-size:16px;color:#ffe3a1}
 [dir=rtl] #ttl{font-family:Ruqaa,Bhaijaan;font-weight:700;line-height:1.5;margin-bottom:-6px}[dir=rtl] #bHome svg{transform:scaleX(-1)}[dir=rtl]{word-spacing:.04em}
 </style>
@@ -86,11 +81,38 @@ a.sub{display:grid;place-items:center;color:inherit;text-decoration:none}
   <h1 id="ttl">Fanoos</h1>
   <p id="ttl2" lang="ar" dir="rtl">فانوس</p>
   <p id="tag"></p>
-  <div id="gates"></div>
   <button class="big tile" id="cont"></button>
   <div id="menu"><button id="bBook"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></svg><span id="lBook"></span></button><button id="bBadge"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 3H18v3.4L21 11l-3 2.6V17h-3.4L12 20l-2.6-3H6v-3.4L3 11l3-2.6V5h3.4z"/></svg><span id="lBadge"></span></button><button id="bSet"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg><span id="lSet"></span></button><button id="bInst" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11m-5-5l5 5 5-5M5 20h14"/></svg><span id="lInst"></span></button></div>
   <a id="credit" lang="en" dir="ltr" href="https://arabexinternational.com/techsolutions/" target="_blank" rel="noopener">Designed by <b>Arabex Tech Solutions</b></a>
   <p id="vc" lang="en" dir="ltr">Voice: elevenlabs.io</p>
+</section>
+
+<style>
+/* the worlds: one large painted gate each, side by side */
+#worlds{z-index:1;--a:#073f47;--b:#0f7078;background:linear-gradient(var(--a),var(--b) 130%);transition:background-color .4s;padding:10px 0 14px}
+#wtop{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;max-width:1240px;padding:0 12px}
+#wtop h2{font-size:24px;font-weight:800;line-height:1.2;text-align:center}#wtop p{display:flex;align-items:center;justify-content:end;gap:5px;min-width:46px;font-weight:800;font-size:18px}
+[dir=rtl] #wBack svg{transform:scaleX(-1)}
+#strip{--h:540;--w:min(82vw,calc((100vh - 270px)*400/var(--h)),440px);flex:1;display:flex;align-items:center;gap:14px;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 calc(50vw - var(--w)/2);scrollbar-width:none}
+#strip::-webkit-scrollbar{display:none}
+@supports(height:1dvh){#strip{--w:min(82vw,calc((100dvh - 270px)*400/var(--h)),440px)}}
+.world{position:relative;flex:none;width:var(--w);padding:0;scroll-snap-align:center;transform:scale(.86);opacity:.6;transition:transform .3s,opacity .3s}
+.world.on{transform:none;opacity:1}.world.on:active{transform:scale(.97)}
+.world canvas{display:block;width:100%;aspect-ratio:400/var(--h);filter:drop-shadow(0 12px 22px #0009)}
+.world>span{position:absolute;inset:auto 13% 5%;display:block;text-align:center;line-height:1.25;text-shadow:0 2px 6px #000c}
+.world b{display:block;font-size:clamp(26px,calc(var(--w)*.115),42px);font-weight:800;line-height:1.15;color:#fff6dc}
+.world small{display:block;font-size:14px;font-weight:600;margin-top:4px}.world .pips{margin-top:9px;gap:6px}.world .pips i{width:10px;height:10px;background:#ffffff4d}.world .pips .on{background:var(--gold)}
+#wnav{display:flex;align-items:center;justify-content:center;gap:16px;min-height:46px;margin:6px 0}
+#wnav .pips i{width:9px;height:9px;transition:transform .2s}#wnav .pips .on{transform:rotate(45deg) scale(1.35)}
+#wnav .ic{display:none}@media(hover:hover){#wnav .ic{display:grid}}[dir=rtl] #wnav .ic svg{transform:scaleX(-1)}
+#wGo{max-width:460px;width:calc(100% - 32px);flex:none;font-size:19px;line-height:1.2}#wGo small{display:block;font-size:14px;font-weight:600}
+@media(max-height:500px) and (orientation:landscape){#worlds{padding:6px 0 8px}#strip{--w:calc((100vh - 118px)*.74)}#wtop h2{font-size:19px}#wnav{display:none}#wGo{min-height:46px;max-width:380px;font-size:16px}#wGo small{display:inline;margin-inline-end:8px}.world b{font-size:21px}.world small{font-size:11px;line-height:1.15;margin-top:1px}.world .pips{margin-top:4px;gap:3px}.world .pips i{width:6px;height:6px}}
+</style>
+<section class="view" id="worlds" hidden>
+  <div id="wtop"><button class="ic tile" id="wBack"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="wTtl"></h2><p id="wStars"></p></div>
+  <div id="strip"></div>
+  <div id="wnav"><button class="ic tile" id="wPrev"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pips" id="wDots" aria-hidden="true"></span><button class="ic tile" id="wNext"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <button class="big tile" id="wGo"></button>
 </section>
 
 <style>
@@ -130,8 +152,8 @@ a.sub{display:grid;place-items:center;color:inherit;text-decoration:none}
 #ask small{font-size:12px;line-height:1.15}#ask b{font-size:17px;line-height:1.15;margin:0}#tm{width:44px;height:44px}#tm span{font-size:17px}#rep{width:44px;height:44px;min-height:0}#rep svg{width:24px;height:24px}
 #balls{padding:10px 10px 6px}#balls i{width:14px;height:14px}
 #hint{left:12px;right:auto;bottom:34px;margin:0;max-width:170px;font-size:15px;padding:8px 12px}
-#home #lamp,#home #tag{display:none}#home h1{font-size:40px;line-height:1.15}#home #ttl2{font-size:22px;margin:-8px 0 4px}[dir=rtl] #home h1{margin-bottom:4px}
-#home #gates{max-width:400px}#home .gate canvas{margin-bottom:2px}#home .big{margin-top:8px;min-height:48px}#home #menu{margin-top:2px}#credit{min-height:32px}}
+#home #lamp{width:27vh;margin-top:-4px}#home h1{font-size:44px;line-height:1.15}#home #ttl2{font-size:22px;margin:-8px 0 2px}#home #tag{margin:0}
+#home .big{margin-top:8px;min-height:48px}#home #menu{margin-top:2px}#credit{min-height:32px}}
 </style>
 <div id="vig"></div><div id="dim"></div>
 <section class="view" id="hud" hidden>
@@ -192,11 +214,11 @@ a.sub{display:grid;place-items:center;color:inherit;text-decoration:none}
 const L=(s)=>s.split('|').map(x=>x.split(','));
 const AR=()=>S.lang=='ar',tr=p=>p[AR()?1:0],t=(e,a)=>AR()?a:e,clue=x=>AR()?x[4]||x[2]:x[1],num=n=>AR()?String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):String(n);
 const WORLDS=[
- {n:['Letters','الحروف'],dk:'#073f47',wall:'#0f7078',wt:'#0a7d86',sun:'#fff3d8',t:['#0a5f6b','#17b3a6','#f7b42c'],ask:['Find this letter','أين هذا الحرف؟']},
- {n:['Words','الكلمات'],dk:'#5e1a1f',wall:'#b04a28',wt:'#0f7f83',sun:'#ffe2b0',t:['#a3341c','#f08a3c','#f7b42c'],ask:['Find this word','ما هذه الكلمة؟']},
- {n:['Numbers','الأعداد'],dk:'#10154a',wall:'#2b3a94',wt:'#1b3aa6',sun:'#dde4ff',t:['#1f2f8c','#5b83ea','#f7b42c'],ask:['Find the number','أين العدد الصحيح؟']},
- {n:['Character','الأخلاق'],dk:'#3a1034',wall:'#8a2560',wt:'#7a2a86',sun:'#ffe3dc',t:['#97164f','#ee6f98','#f7b42c'],ask:['Smash this bad trait','حطّم هذا الخُلُق السيّئ']},
- {n:['Everyday','حولنا'],dk:'#0f3a24',wall:'#2b7a45',wt:'#1a8f7a',sun:'#fff6d8',t:['#1d6a3a','#7cc452','#f7b42c'],ask:['Find this word','ما هذه الكلمة؟']}
+ {n:['Letters','الحروف'],s:['From Alif to joined letters','من الألف إلى الحروف المتصلة'],dk:'#073f47',wall:'#0f7078',wt:'#0a7d86',sun:'#fff3d8',t:['#0a5f6b','#17b3a6','#f7b42c'],ask:['Find this letter','أين هذا الحرف؟']},
+ {n:['Words','الكلمات'],s:['Nature, learning and food','الطبيعة والتعلّم والطعام'],dk:'#5e1a1f',wall:'#b04a28',wt:'#0f7f83',sun:'#ffe2b0',t:['#a3341c','#f08a3c','#f7b42c'],ask:['Find this word','ما هذه الكلمة؟']},
+ {n:['Numbers','الأعداد'],s:['Counting, worship and history','العدّ والعبادات والتاريخ'],dk:'#10154a',wall:'#2b3a94',wt:'#1b3aa6',sun:'#dde4ff',t:['#1f2f8c','#5b83ea','#f7b42c'],ask:['Find the number','أين العدد الصحيح؟']},
+ {n:['Character','الأخلاق'],s:['Smash the bad, protect the good','حطّم السيّئ واحفظ الحسن'],dk:'#3a1034',wall:'#8a2560',wt:'#7a2a86',sun:'#ffe3dc',t:['#97164f','#ee6f98','#f7b42c'],ask:['Smash this bad trait','حطّم هذا الخُلُق السيّئ']},
+ {n:['Everyday','حولنا'],s:['Colours, body and animals','الألوان والجسم والحيوانات'],dk:'#0f3a24',wall:'#2b7a45',wt:'#1a8f7a',sun:'#fff6d8',t:['#1d6a3a','#7cc452','#f7b42c'],ask:['Find this word','ما هذه الكلمة؟']}
 ];
 /* STAGES: the stages of each world, by their place in LV. Saved stars use that place, so add new stages at the end of LV.
    Stages with pairs:1 are joined letters: each word stands next to its reverse in the list, and the two always play together.
@@ -339,16 +361,16 @@ function scene(g,w,h,k){const q=g.createLinearGradient(0,0,0,h*.85);[['#0a7f9c',
  if(k==3){glow(g,w*.5,h*.62,h*.5,'#ffe1c4e6');ridge(g,w,h,66*u,6*u,8,3,'#b8487f','#8b2a66');g.fillStyle='#7b2160';rep(Math.ceil(w/h*2),x=>{dome(g,x-11*u,78*u,22*u,32*u);tower(g,x+15*u,78*u,3*u,34*u);tower(g,x-18*u,78*u,3*u,34*u)});
   rep(Math.ceil(w/h*6),(x,i)=>{g.fillStyle=i%2?'#2a4a3f':'#35614d';g.beginPath();g.moveTo(x,(48+i%3*5)*u);g.quadraticCurveTo(x+6*u,78*u,x+2.5*u,92*u);g.lineTo(x-2.5*u,92*u);g.quadraticCurveTo(x-6*u,78*u,x,(48+i%3*5)*u);g.fill()});ridge(g,w,h,88*u,2*u,10,2,'#24513f','#12332c');
   for(let i=0;i<60*w/h;i++){g.fillStyle=['#ff5c8d','#ffd0dd','#f7b42c'][i%3];star8(g,i*97.3%w,(87+i*5%11)*u,(1+i%3*.5)*u);g.fill()}}}
-/* a painted gate for the home map */
-function gate(c,k){const W=WORLDS[k],g=c.getContext('2d'),w=c.width=400,h=c.height=424,f=(x,ww,t,s)=>{arch(g,x,ww,t,h);g.fillStyle=s;g.fill()};
- f(6,388,4,W.t[2]);f(16,368,18,W.t[0]);g.save();arch(g,16,368,18,h);g.clip();for(let i=0;i<9;i++)for(const x of[27,373]){g.fillStyle=W.t[1];star8(g,x,h-24-i*30,10);g.fill();g.fillStyle=W.t[2];star8(g,x,h-24-i*30,4.5);g.fill()}g.restore();
+/* a painted gate for the page of worlds, drawn at twice its size to stay sharp */
+function gate(c,k,h){const W=WORLDS[k],g=c.getContext('2d'),w=400,f=(x,ww,t,s)=>{arch(g,x,ww,t,h);g.fillStyle=s;g.fill()};c.width=w*2;c.height=h*2;g.scale(2,2);
+ f(6,388,4,W.t[2]);f(16,368,18,W.t[0]);g.save();arch(g,16,368,18,h);g.clip();for(let i=0;i<(h-180)/30;i++)for(const x of[27,373]){g.fillStyle=W.t[1];star8(g,x,h-24-i*30,10);g.fill();g.fillStyle=W.t[2];star8(g,x,h-24-i*30,4.5);g.fill()}g.restore();
  f(37,326,46,W.t[2]);g.save();arch(g,44,312,56,h);g.clip();g.translate(44,44);scene(g,312,h-44,k);g.restore();
- g.save();arch(g,44,312,56,h);g.clip();const q=g.createLinearGradient(0,170,0,h);q.addColorStop(0,'#0000');q.addColorStop(1,'#000000b0');g.fillStyle=q;g.fillRect(0,0,w,h);g.restore()}
+ g.save();arch(g,44,312,56,h);g.clip();const q=g.createLinearGradient(0,h*.5,0,h);q.addColorStop(0,'#0000');q.addColorStop(.55,'#000000a8');q.addColorStop(1,'#000000d0');g.fillStyle=q;g.fillRect(0,0,w,h);g.restore()}
 
 /* ---------- 3D stage ---------- */
 let R;try{R=new T3.WebGLRenderer({canvas:cv,antialias:true})}catch(e){
  /* no 3D graphics: say so instead of showing buttons that do nothing */
- for(const i of['lang','cont','menu','gates'])$(i).hidden=true;$('tag').innerHTML='This browser cannot show 3D graphics. Please open Fanoos in an up-to-date Chrome, Safari or Firefox.<br><span lang="ar" dir="rtl">هذا المتصفح لا يعرض الرسوم ثلاثية الأبعاد. افتح فانوس في متصفح حديث.</span>';$('tag').style.margin='8px 0 40px';throw e}
+ for(const i of['lang','cont','menu'])$(i).hidden=true;$('tag').innerHTML='This browser cannot show 3D graphics. Please open Fanoos in an up-to-date Chrome, Safari or Firefox.<br><span lang="ar" dir="rtl">هذا المتصفح لا يعرض الرسوم ثلاثية الأبعاد. افتح فانوس في متصفح حديث.</span>';$('tag').style.margin='8px 0 40px';throw e}
 R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=T3.PCFSoftShadowMap;R.outputEncoding=T3.sRGBEncoding;
 const sc=new T3.Scene(),cam=new T3.PerspectiveCamera(50,1,.1,90);
 /* small studio of light panels, so glaze, brass and glass have something to reflect */
@@ -555,18 +577,18 @@ function build(n){const free=S.lvl=='practice';const lv=LV[n],w=worldOf(n);const
  /* new words first, then missed ones, then the rest */rank=x=>!S.words[id(x)]?0:S.miss[id(x)]?1:2,fresh=a=>shuf(a).sort((x,y)=>rank(x)-rank(y)),both=()=>{const a=lv.p.flatMap((x,i)=>i%2?[]:[[x,lv.p[i+1]]]),k=y=>Math.min(rank(y[0]),rank(y[1]));return shuf(a).sort((x,y)=>k(x)-k(y)).slice(0,slots/2).flat()},on=w==3?shuf(lv.p):lv.pairs?both():fresh(lv.p).slice(0,slots);
  const q=shuf(fresh(w==3?on.filter(x=>x[3]=='bad'):on).slice(0,lv.ask)),ear=w!=2||n==6,N=lv.ask+LVL().balls,T=Math.round(TIME[n]*LVL().time);
  G={n,w,q,ear,pairs:lv.pairs,shown:!ear,wait:ear?.7:0,late:0,free:!!free,T,t:T,mean:!AR()&&S.mean&&canMean(n),sec:0,lamps:LAMPS,combo:0,score:0,miss:0,hurt:0,got:[],over:0,left:N,max:N};theme(w);newWorld();lampsReset();$('dim').className='';slow=1;layout(lv.g,0,shuf(on));if(lv.f)layout(lv.f,1.12,[],1)}
-function show(v){if(v!='home'&&!deep&&onSite){deep=1;history.pushState({fanoos:1},'')}for(const i of['home','hud','card'])$(i).hidden=!(i==v||(v=='card'&&i=='hud'&&mode=='play'));$('card').className='view'}
-function play(n){mode='play';view={v:'play',n};build(n);show('hud');askNow();hudBalls();hud();$('toast').style.opacity=0;$('pop').className='';$('hint').hidden=!!S.hinted;$('ask').hidden=false;$('balls').hidden=false;
+function show(v){for(const i of['home','worlds','hud','card'])$(i).hidden=!(i==v||(v=='card'&&i=='hud'&&mode=='play'));$('card').className='view'}
+function play(n){setDepth(3);stage=n;mode='play';view={v:'play',n};build(n);show('hud');askNow();hudBalls();hud();$('toast').style.opacity=0;$('pop').className='';$('hint').hidden=!!S.hinted;$('ask').hidden=false;$('balls').hidden=false;
  const d=new Date(),k=[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');if(!S.days.includes(k))S.days.push(k);counted();save();document.activeElement?.blur()}
 const chips=(p,seen)=>`<div class="chips${p.some(x=>clue(x).length>15)&&p.length<10?' wide':''}">${p.map((x,i)=>`<button data-say="${i}" class="tile ${x[3]||''}"${seen&&!S.words[id(x)]?' style="opacity:.45"':''}><span class="ar">${x[0]}</span>${clue(x)}</button>`).join('')}</div>`;
 let view={v:'home'};
 function card(h,p,cls=''){$('cardIn').innerHTML=h;$('cardIn').scrollTop=0;show('card');$('card').className='view '+cls;$('cardIn').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{wake();say(p[b.dataset.say][2])})}
 const seg=(k,o)=>`<div class="seg" data-k="${k}">${o.map(x=>`<button data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
 function wireSeg(f){const g=$('cardIn').querySelectorAll('.seg'),up=()=>{g.forEach(e=>e.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((S[e.dataset.k]||'')==b.dataset.v))));f()};g.forEach(e=>e.querySelectorAll('button').forEach(b=>b.onclick=()=>{S[e.dataset.k]=b.dataset.v;save();up()}));up()}
-function lesson(n){view={v:'lesson',n};const lv=LV[n],w=worldOf(n);mode='lesson';build(n);
+function lesson(n){setDepth(3);stage=n;view={v:'lesson',n};const lv=LV[n],w=worldOf(n);mode='lesson';build(n);
  card(`<h2>${tr(lv.t)}</h2><p class="lead">${w==3?t('Smash the bad trait you hear. Protect the good ones.','حطّم الخُلُق السيّئ الذي تسمعه، واحفظ الخُلُق الحسن.'):t('Tap to hear each one','اضغط لتسمع النطق')}</p>${chips(lv.p)}${seg("lvl",Object.keys(LEVELS).map(k=>[k,tr(LEVELS[k].n)]))}<p class="lead" id="lvd"></p>${canMean(n)&&!AR()?seg("mean",[["",`Hit the Arabic`],["1",`Hit the meaning`]]):""}<button class="big tile" id="go">${t('Start','ابدأ')}</button><div class="row"><button class="sub tile" id="mp">${t('Back','رجوع')}</button></div>`,lv.p);
- $('go').onclick=()=>{wake();play(n)};wireSeg(()=>{$('lvd').textContent=S.lvl=='hard'&&S.mute&&w!=2?t('Turn the voice on for double points','شغّل الصوت الناطق لتنال نقاطًا مضاعفة'):tr(LVL().d)});$('mp').onclick=home}
-function pickLevel(w){card(`<h2>${tr(WORLDS[w].n)}</h2>${STAGES[w].map((n,j)=>{const s=S.stars[n]||0;return`<button class="lvb tile" data-n="${n}" ${open(n)?'':'disabled'}><i>${num(j+1)}</i><span>${tr(LV[n].t)}<small>${t(`${found(n)} of ${LV[n].p.length} found`,`وجدت ${num(found(n))} من ${num(LV[n].p.length)}`)}</small></span><span>${[0,1,2].map(k=>star(k<s,18)).join('')}${S.hard[n]?`<small class="hd">${tr(LEVELS.hard.n)}</small>`:''}</span></button>`}).join('')}<div class="row"><button class="sub tile" id="mp">${t('Back','رجوع')}</button></div>`,[]);$('mp').onclick=home;$('cardIn').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>lesson(+b.dataset.n))}
+ $('go').onclick=()=>{wake();play(n)};wireSeg(()=>{$('lvd').textContent=S.lvl=='hard'&&S.mute&&w!=2?t('Turn the voice on for double points','شغّل الصوت الناطق لتنال نقاطًا مضاعفة'):tr(LVL().d)});$('mp').onclick=()=>pickLevel(w)}
+function pickLevel(w){setDepth(2);stage=STAGES[w][0];mode='home';view={v:'home'};$('dim').className='';card(`<h2>${tr(WORLDS[w].n)}</h2>${STAGES[w].map((n,j)=>{const s=S.stars[n]||0;return`<button class="lvb tile" data-n="${n}" ${open(n)?'':'disabled'}><i>${num(j+1)}</i><span>${tr(LV[n].t)}<small>${t(`${found(n)} of ${LV[n].p.length} found`,`وجدت ${num(found(n))} من ${num(LV[n].p.length)}`)}</small></span><span>${[0,1,2].map(k=>star(k<s,18)).join('')}${S.hard[n]?`<small class="hd">${tr(LEVELS.hard.n)}</small>`:''}</span></button>`}).join('')}<div class="row"><button class="sub tile" id="mp">${t('Back','رجوع')}</button></div>`,[]);$('mp').onclick=()=>worlds(w);$('cardIn').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>lesson(+b.dataset.n))}
 function earn(k){if(S.badges[k])return;S.badges[k]=1;return BADGES.find(b=>b[0]==k)}
 /* badges with a count are given as soon as the count is reached, and shown on the next card */
 function counted(){for(const b of BADGES)if(b[4]&&b[4]()[0]>=b[4]()[1])G.got.push(earn(b[0]))}
@@ -616,12 +638,32 @@ function cover(){const c=$('art'),d=Math.min(1.5,devicePixelRatio||1),w=c.width=
  g.save();arch(g,x-u*5,aw+u*10,top-u*5,h);g.clip();for(let y=h;y>top+aw*.62;y-=u*5.6)for(const X of[x-u*2.5,x+aw+u*2.5]){g.fillStyle='#1a8f8c';star8(g,X,y,u*1.9);g.fill();g.fillStyle='#f7b42c';star8(g,X,y,u*.8);g.fill()}g.restore();
  arch(g,x,aw,top,h);g.lineWidth=u*.8;g.strokeStyle='#f0b344';g.stroke();g.save();g.clip();const H=h*.74;g.translate(x,top);scene(g,aw,H,2);g.restore()}
 addEventListener('resize',()=>mode=='home'&&cover());
-/* on the website the browser's Back button returns to the home screen first (the Android app does this itself) */
-let deep=0;
-addEventListener('popstate',()=>{if(deep){deep=0;home()}});
-function home(){if(deep){deep=0;history.back()}view={v:'home'};mode='home';$('dim').className='';show('home');const nl=nextLv();
- cover();$('gates').innerHTML=ORDER.map(i=>[WORLDS[i],i]).map(([w,i])=>`<button class="gate" data-w="${i}"><canvas aria-hidden="true"></canvas>${tr(w.n)}<span class="pips">${STAGES[i].map(n=>`<i class="${S.stars[n]?'on':''}"></i>`).join('')}</span></button>`).join('');
- $('gates').querySelectorAll('canvas').forEach((c,i)=>gate(c,ORDER[i]));$('gates').querySelectorAll('button').forEach(b=>b.onclick=()=>pickLevel(+b.dataset.w))}
+/* the way back: 0 home, 1 worlds or a menu page, 2 the stages of a world, 3 a stage. Back goes up one step.
+   On the website each step is also a step in the browser's history; the Android app calls fanoosBack */
+let depth=0,stage=0,past=history.state?.d||0;
+function setDepth(d){depth=d;if(!onSite||d==past)return;if(d<past){const n=d-past;past=d;history.go(n)}else while(past<d)history.pushState({d:++past},'')}
+const goTo=d=>d<=0?home():d==1?worlds():d==2?pickLevel(worldOf(stage)):lesson(stage);
+addEventListener('popstate',e=>{const d=e.state?.d||0;if(d!=past){past=d;goTo(d)}});
+function home(){setDepth(0);view={v:'home'};mode='home';$('dim').className='';show('home');
+ cover()}
+/* the page of worlds. w: the world to show first */
+const painted={};let here=0,tall=0,turning=0;
+/* gates are taller where the screen has the room, as on most phones held upright */
+const gateH=()=>innerHeight-270>=1.6*Math.min(innerWidth*.82,440)?660:540;
+/* turning the phone moves the strip by itself, so hold the world being shown and centre it again after */
+addEventListener('resize',()=>{if($('worlds').hidden)return;clearTimeout(turning);turning=setTimeout(()=>{turning=0;if(!$('worlds').hidden)worlds(ORDER[here])},200)});
+function worlds(w=worldOf(nextLv())){setDepth(1);mode='home';view={v:'home'};$('dim').className='';
+ const nx=nextLv(),got=n=>S.stars[n]||0;$('wTtl').textContent=t('Choose a world','اختر عالمًا');$('wStars').innerHTML=star(1,20)+num(SEQ.reduce((a,n)=>a+got(n),0));
+ if(gateH()!=tall){tall=gateH();ORDER.forEach(k=>gate(painted[k]??=document.createElement('canvas'),k,tall));$('strip').style.setProperty('--h',tall)}
+ $('strip').innerHTML=ORDER.map(k=>{const a=STAGES[k],d=a.filter(got).length;return`<button class="world" data-w="${k}"><span><b>${tr(WORLDS[k].n)}</b><small>${tr(WORLDS[k].s)}</small><small>${t(`${d} of ${a.length} stages won`,`فزت في ${num(d)} من ${num(a.length)} مراحل`)}</small><span class="pips">${a.map(n=>`<i class="${got(n)?'on':''}"></i>`).join('')}</span></span></button>`}).join('');
+ const cards=[...$('strip').children];cards.forEach(b=>{const k=+b.dataset.w;painted[k].ariaHidden='true';b.prepend(painted[k]);b.onclick=()=>pickLevel(k)});
+ $('wDots').innerHTML=ORDER.map(()=>'<i></i>').join('');$('wGo').innerHTML=`<small>${allWon()?t('Play again','العب مرة أخرى'):SEQ.some(got)?t('Continue','تابع'):t('Start here','ابدأ من هنا')}</small>${tr(LV[nx].t)}`;$('wGo').onclick=()=>lesson(nx);
+ show('worlds');
+ const mark=i=>{here=i;cards.forEach((b,j)=>b.classList.toggle('on',j==i));[...$('wDots').children].forEach((d,j)=>d.className=j==i?'on':'');const W=WORLDS[ORDER[i]];$('worlds').style.setProperty('--a',W.dk);$('worlds').style.setProperty('--b',W.wall)},
+  slide=(i,how)=>cards[Math.max(0,Math.min(cards.length-1,i))].scrollIntoView({inline:'center',block:'nearest',behavior:how});
+ $('strip').onscroll=()=>{if(turning)return;const x=$('strip').getBoundingClientRect(),m=x.left+x.width/2;let i=0,best=1e9;cards.forEach((b,j)=>{const y=b.getBoundingClientRect(),d=Math.abs(y.left+y.width/2-m);if(d<best){best=d;i=j}});if(i!=here)mark(i)};
+ $('wPrev').onclick=()=>slide(here-1,'smooth');$('wNext').onclick=()=>slide(here+1,'smooth');
+ mark(ORDER.indexOf(w));slide(here,'instant')}
 /* share a score: the phone's share sheet on our site, WhatsApp elsewhere */
 const SITE='https://arabexinternational.com/fanoos/',onSite=/(^|\.)arabexinternational\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 const shareText=()=>t(`I scored ${G.score} in Fanoos, the game for learning Arabic. Can you beat me? ${SITE}`,`أحرزتُ ${num(G.score)} نقطة في فانوس، لعبة تعلّم العربية. هل تتفوّق عليّ؟ ${SITE}`);
@@ -632,24 +674,25 @@ let inst;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$(
 $('bInst').onclick=async()=>{if(!inst)return;inst.prompt();await inst.userChoice.catch(()=>{});inst=0;$('bInst').hidden=true};
 if(onSite&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* language: English or Arabic, right to left */
-function applyLang(){const d=document.documentElement;d.lang=t('en','ar');d.dir=t('ltr','rtl');$('ttl').textContent=t('Fanoos','فانوس');$('lang').textContent=t('العربية','English');$('lang').lang=t('ar','en');$('tag').textContent=t('Hear it, find it, hit it','اسمع، وابحث، وأصِب');$('cont').textContent=t('Play','العب');$('lInst').textContent=t('Install','تثبيت');$('lBook').textContent=t('Words','الكلمات');$('lSet').textContent=t('Settings','الإعدادات');$('lBadge').textContent=t('Badges','الأوسمة');$('hint').textContent=t('Listen, then tap the right block','اسمع ثم اضغط على المكعّب الصحيح');$('bHome').ariaLabel=t('Home','الرئيسية');$('rep').ariaLabel=t('Hear it again','اسمع مرة أخرى');$('bRe').ariaLabel=t('Restart','إعادة')}
+function applyLang(){const d=document.documentElement;d.lang=t('en','ar');d.dir=t('ltr','rtl');$('ttl').textContent=t('Fanoos','فانوس');$('lang').textContent=t('العربية','English');$('lang').lang=t('ar','en');$('tag').textContent=t('Hear it, find it, hit it','اسمع، وابحث، وأصِب');$('cont').textContent=t('Play','العب');$('lInst').textContent=t('Install','تثبيت');$('lBook').textContent=t('Words','الكلمات');$('lSet').textContent=t('Settings','الإعدادات');$('lBadge').textContent=t('Badges','الأوسمة');$('hint').textContent=t('Listen, then tap the right block','اسمع ثم اضغط على المكعّب الصحيح');for(const i of['bHome','wBack'])$(i).ariaLabel=t('Back','رجوع');$('wPrev').ariaLabel=t('Previous world','العالم السابق');$('wNext').ariaLabel=t('Next world','العالم التالي');$('rep').ariaLabel=t('Hear it again','اسمع مرة أخرى');$('bRe').ariaLabel=t('Restart','إعادة')}
 $('rep').onclick=()=>{if(mode!='play'||G.over||G.wait>0)return;wake();if(S.mute||!AC||!vbuf||vbuf===1)reveal();else{say(G.q[0][2]);wave()}};
 /* a clicked button must not keep the space bar from the cannon */
 $('hud').addEventListener('click',e=>{if(e.detail)document.activeElement?.blur()});
+$('wBack').onclick=home;
 $('lang').onclick=()=>{S.lang=AR()?'en':'ar';save();applyLang();home()};
-$('cont').onclick=()=>lesson(nextLv());
+$('cont').onclick=()=>worlds();
 /* the first tap anywhere gets the voice ready, so that the first word tapped is already heard */
 addEventListener('click',wake,{once:true,capture:true});
 /* settings: everything the player can choose, in one place. A setting is '' or a value, saved in S under data-k */
 $('bSet').onclick=()=>settings();
-function settings(note){const lang=S.lang,row=(h,k,o)=>`<h3>${h}</h3>${seg(k,o)}`,on=[['',t('On','تشغيل')],['1',t('Off','إيقاف')]];
+function settings(note){setDepth(1);const lang=S.lang,row=(h,k,o)=>`<h3>${h}</h3>${seg(k,o)}`,on=[['',t('On','تشغيل')],['1',t('Off','إيقاف')]];
  card(`<h2>${t('Settings','الإعدادات')}</h2><p class="lead" role="status">${note||''}</p>${row(t('Voice','الصوت الناطق'),'mute',on)}${row(t('Sound effects','المؤثرات الصوتية'),'nofx',on)}${row(t('Language','اللغة'),'lang',[['en','English'],['ar','العربية']])}${row(t('Level','المستوى'),'lvl',Object.keys(LEVELS).map(k=>[k,tr(LEVELS[k].n)]))}<p class="lead" id="lvd"></p>${row(t('Screen movement','حركة الشاشة'),'calm',[['',t('Normal','عادية')],['1',t('Calm','هادئة')]])}<button class="big tile" id="mp" style="margin-top:12px">${t('Done','تم')}</button><div class="row"><button class="sub tile" id="rs">${t('Reset progress','مسح التقدّم')}</button><a class="sub tile" target="_blank" rel="noopener" href="${SITE}privacy.html">${t('Privacy','الخصوصية')}</a></div><div id="sure" hidden><p class="lead" style="margin:14px 0 0">${t('This clears your stars, scores, words and badges on this device. It cannot be undone.','سيُمسح ما على هذا الجهاز من نجوم ونقاط وكلمات وأوسمة، ولا يمكن التراجع.')}</p><div class="row"><button class="sub tile" id="no">${t('Keep them','أبقِها')}</button><button class="sub tile" id="yes">${t('Yes, clear all','نعم، امسح الكل')}</button></div></div>`,[]);
  wireSeg(()=>{if(S.lang!=lang){applyLang();return settings()}$('lvd').textContent=tr(LVL().d)});
  $('mp').onclick=home;$('rs').onclick=()=>{$('sure').hidden=false;$('sure').scrollIntoView({block:'end'});$('no').focus()};$('no').onclick=()=>{$('sure').hidden=true};
  $('yes').onclick=()=>{Object.assign(S,fresh0());save();settings(t('Your progress is cleared.','مُسح تقدّمك.'))}}
-$('bHome').onclick=home;$('bRe').onclick=()=>play(G.n);
-$('bBook').onclick=()=>{const all=LV.flatMap(l=>l.p),k=new Set(),p=all.filter(x=>!k.has(x[0]+x[1])&&k.add(x[0]+x[1]));card(`<h2>${t('Word book','دفتر الكلمات')}</h2><p class="lead">${t('Words you have found are bright. Tap to hear them.','الكلمات التي وجدتها واضحة. اضغط لتسمعها.')}</p>${chips(p,1)}<button class="big tile" id="mp">${t('Back','رجوع')}</button>`,p);$('mp').onclick=home};
-$('bBadge').onclick=()=>{counted();save();card(`<h2>${t('Badges','الأوسمة')}</h2><p class="lead">${t('Each badge is a value to live by.','كل وسام قيمة نعيش بها.')}</p>${BADGES.map(b=>`<div class="bd ${S.badges[b[0]]?'':'off'}">${medal}<div><b>${AR()?'':b[2]+' '}<span class="ar">${b[1]}</span></b><p>${tr(b[3])}${b[4]&&!S.badges[b[0]]?` (${num(Math.min(...b[4]()))}/${num(b[4]()[1])})`:''}</p></div></div>`).join('')}<button class="big tile" id="mp" style="margin-top:12px">${t('Back','رجوع')}</button>`,[]);$('mp').onclick=home};
+$('bHome').onclick=()=>goTo(2);$('bRe').onclick=()=>play(G.n);
+$('bBook').onclick=()=>{setDepth(1);const all=LV.flatMap(l=>l.p),k=new Set(),p=all.filter(x=>!k.has(x[0]+x[1])&&k.add(x[0]+x[1]));card(`<h2>${t('Word book','دفتر الكلمات')}</h2><p class="lead">${t('Words you have found are bright. Tap to hear them.','الكلمات التي وجدتها واضحة. اضغط لتسمعها.')}</p>${chips(p,1)}<button class="big tile" id="mp">${t('Back','رجوع')}</button>`,p);$('mp').onclick=home};
+$('bBadge').onclick=()=>{setDepth(1);counted();save();card(`<h2>${t('Badges','الأوسمة')}</h2><p class="lead">${t('Each badge is a value to live by.','كل وسام قيمة نعيش بها.')}</p>${BADGES.map(b=>`<div class="bd ${S.badges[b[0]]?'':'off'}">${medal}<div><b>${AR()?'':b[2]+' '}<span class="ar">${b[1]}</span></b><p>${tr(b[3])}${b[4]&&!S.badges[b[0]]?` (${num(Math.min(...b[4]()))}/${num(b[4]()[1])})`:''}</p></div></div>`).join('')}<button class="big tile" id="mp" style="margin-top:12px">${t('Back','رجوع')}</button>`,[]);$('mp').onclick=home};
 
 /* ---------- loop ---------- */
 let last=0,acc=0,clock=0;
@@ -673,7 +716,7 @@ addEventListener('resize',size);
 const boot=d=>{applyLang();build(nextLv());if(d&&d.S)Object.assign(S,d.S);applyLang();const v=d&&d.view;solve();if(v&&v.v=='play'){view=v;play(v.n)}else if(v&&v.v=='lesson')lesson(v.n);else home();size();if(!window.__test)requestAnimationFrame(loop)};
 window.__g={get G(){return G},get items(){return items},frame,step,play,lesson,pick,fire,aim,S,LV,build};
 /* Android back button: true when the game used it */
-window.fanoosBack=()=>{if($('home').hidden){home();return true}return false};
+window.fanoosBack=()=>{if(!depth)return false;goTo(depth-1);return true};
 window.fanoosPause=p=>{try{p?AC&&AC.suspend():AC&&AC.resume()}catch(e){}};
 window.claude?.hot?.snapshot?.(()=>({S,view}));
 const start=d=>{let done=0;const go=()=>{if(!done){done=1;boot(d)}};setTimeout(go,2500);
