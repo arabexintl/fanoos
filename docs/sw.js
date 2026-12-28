@@ -1,5 +1,5 @@
 /* Offline copy of the game. Written by tools/sync-web.py */
-const CACHE = 'fanoos-1ff127d997';
+const CACHE = 'fanoos-b705034811';
 const FILES = ['./', 'cannon.min.js', 'fonts-2.css', 'three.min.js', 'voice-3.mp3', 'manifest.webmanifest', 'icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('fanoos-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
