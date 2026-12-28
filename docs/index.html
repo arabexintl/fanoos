@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#031d24">
 <meta property="og:title" content="Fanoos: Learn Arabic by Play"><meta property="og:description" content="Aim, hit and hear Arabic letters, words, numbers and good character."><meta property="og:image" content="https://arabexinternational.com/fanoos/share.png"><meta property="og:url" content="https://arabexinternational.com/fanoos/">
-<meta name="claude:search" content="A simple timed 3D aiming game, in English or fully in Arabic, for learning Arabic letters, words, numbers and Islamic character. The player hears an Arabic word, finds the block where it is written and hits it, then sees its meaning. Three hanging lanterns are the lives; when they go out it is game over. Five painted arch gates lead to sixteen stages, with a word book, value badges and a Quran verse after each stage.">
+<meta name="claude:search" content="A simple timed 3D aiming game, in English or fully in Arabic, for learning Arabic letters, words, numbers and Islamic character. The player hears an Arabic word, finds the block where it is written and hits it, then sees its meaning. Three hanging lanterns are the lives; when they go out it is game over. Five painted arch gates lead to nineteen stages, with a word book, value badges and a Quran verse after each stage.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="fonts-2.css">
 <style>
@@ -43,7 +43,7 @@ h1,h2,p{margin:0}
 .gate{padding:0;display:block;text-align:center;font-size:clamp(12px,3.35vw,13.5px);font-weight:600;line-height:1.25;color:#eef7f3}
 .gate canvas{display:block;width:100%;aspect-ratio:400/424;filter:drop-shadow(0 6px 10px #0008);margin-bottom:6px;transition:transform .15s}
 .gate:active canvas{transform:scale(.95)}
-.pips{display:flex;justify-content:center;gap:4px;margin-top:5px}.pips i{width:7px;height:7px;transform:rotate(45deg);background:#ffffff38}.pips .on{background:var(--gold)}
+.pips{display:flex;justify-content:center;gap:4px;margin-top:5px}.pips i{width:7px;height:7px;transform:rotate(45deg);background:#ffffff38}.pips .on{background:var(--gold)}.pips:has(:nth-child(5)){gap:3px}.pips:has(:nth-child(5)) i{width:5px;height:5px}
 @keyframes pulse{50%{transform:scale(1.08)}}
 .big{--c:#fff0c2;position:relative;isolation:isolate;color:#3a2100;font-weight:800;font-size:21px;min-height:60px;width:100%;filter:drop-shadow(0 6px 12px #0006)}
 .big::before{content:"";position:absolute;z-index:-1;inset:2px;--g:linear-gradient(#ffd267,#f3a51f);background:var(--g);-webkit-mask:var(--notch);mask:var(--notch)}
@@ -199,8 +199,9 @@ const WORLDS=[
  {n:['Everyday','حولنا'],dk:'#0f3a24',wall:'#2b7a45',wt:'#1a8f7a',sun:'#fff6d8',t:['#1d6a3a','#7cc452','#f7b42c'],ask:['Find this word','ما هذه الكلمة؟']}
 ];
 /* STAGES: the stages of each world, by their place in LV. Saved stars use that place, so add new stages at the end of LV.
+   Stages with pairs:1 are joined letters: each word stands next to its reverse in the list, and the two always play together.
    ORDER: worlds on the home screen and in play */
-const STAGES=[[0,1,2,15],[3,4,5],[6,7,8],[9,10,11],[12,13,14]],ORDER=[0,4,1,2,3],SEQ=ORDER.flatMap(w=>STAGES[w]),worldOf=n=>STAGES.findIndex(a=>a.includes(n));
+const STAGES=[[0,1,2,15,16,17,18],[3,4,5],[6,7,8],[9,10,11],[12,13,14]],ORDER=[0,4,1,2,3],SEQ=ORDER.flatMap(w=>STAGES[w]),worldOf=n=>STAGES.findIndex(a=>a.includes(n));
 const LV=[
  {t:['Alif to Khaa','من الألف إلى الخاء'],ask:3,g:['.TT.','TwwT'],
   p:L('ا,Alif,ألف|ب,Baa,باء|ت,Taa,تاء|ث,Thaa,ثاء|ج,Jeem,جيم|ح,Haa (ḥ),حاء|خ,Khaa,خاء'),
@@ -249,7 +250,16 @@ const LV=[
   q:['أَفَلَا يَنظُرُونَ إِلَى ٱلْإِبِلِ كَيْفَ خُلِقَتْ','Do they not look at the camels, how they were created?','Al-Ghashiyah 88:17','الغاشية ٨٨:١٧']},
  {t:['Laam to Yaa','من اللام إلى الياء'],ask:5,g:['.TT.','TwwT','----','iTTi'],
   p:L('ل,Laam,لام|م,Meem,ميم|ن,Noon,نون|ه,Haa (h),هاء|و,Waaw,واو|ي,Yaa,ياء'),
-  q:['وَلَقَدْ يَسَّرْنَا ٱلْقُرْءَانَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ','We have made the Quran easy to remember. Is there anyone who will take heed?','Al-Qamar 54:17','القمر ٥٤:١٧']}
+  q:['وَلَقَدْ يَسَّرْنَا ٱلْقُرْءَانَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ','We have made the Quran easy to remember. Is there anyone who will take heed?','Al-Qamar 54:17','القمر ٥٤:١٧']},
+ {t:['Two letters, both ways', 'حرفان طردًا وعكسًا'],ask:4,pairs:1,g:['.TT.','TwwT','----','T..T'],
+  p:L('بت,Baa + Taa,باء+تاء,,باء ثم تاء|تب,Taa + Baa,تاء+باء,,تاء ثم باء|لم,Laam + Meem,لام+ميم,,لام ثم ميم|مل,Meem + Laam,ميم+لام,,ميم ثم لام|سم,Seen + Meem,سين+ميم,,سين ثم ميم|مس,Meem + Seen,ميم+سين,,ميم ثم سين|من,Meem + Noon,ميم+نون,,ميم ثم نون|نم,Noon + Meem,نون+ميم,,نون ثم ميم'),
+  q:['ٱلَّذِى عَلَّمَ بِٱلْقَلَمِ','Who taught by the pen.','Al-ʿAlaq 96:4','العلق ٩٦:٤']},
+ {t:['Letters that change shape', 'حروف يتغيّر شكلها'],ask:4,pairs:1,g:['T..T','TwwT','----','T..T'],
+  p:L('عم,Ayn + Meem,عين+ميم,,عين ثم ميم|مع,Meem + Ayn,ميم+عين,,ميم ثم عين|هل,Haa (h) + Laam,هاء+لام,,هاء ثم لام|له,Laam + Haa (h),لام+هاء,,لام ثم هاء|كي,Kaaf + Yaa,كاف+ياء,,كاف ثم ياء|يك,Yaa + Kaaf,ياء+كاف,,ياء ثم كاف|حب,Haa (ḥ) + Baa,حاء+باء,,حاء ثم باء|بح,Baa + Haa (ḥ),باء+حاء,,باء ثم حاء'),
+  q:['وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا','And recite the Quran slowly and clearly.','From Al-Muzzammil 73:4','من سورة المزمل ٧٣:٤']},
+ {t:['Letters that do not join on', 'حروف لا تتصل بما بعدها'],ask:4,pairs:1,g:['TTTT','----','TwwT'],
+  p:L('لا,Laam + Alif,لام+ألف,,لام ثم ألف|ال,Alif + Laam,ألف+لام,,ألف ثم لام|با,Baa + Alif,باء+ألف,,باء ثم ألف|اب,Alif + Baa,ألف+باء,,ألف ثم باء|نو,Noon + Waaw,نون+واو,,نون ثم واو|ون,Waaw + Noon,واو+نون,,واو ثم نون|سر,Seen + Raa,سين+راء,,سين ثم راء|رس,Raa + Seen,راء+سين,,راء ثم سين'),
+  q:['فَإِذَا قَرَأْنَـٰهُ فَٱتَّبِعْ قُرْءَانَهُۥ','So when We have recited it, follow its recitation.','Al-Qiyamah 75:18','القيامة ٧٥:١٨']}
 ];
 const BADGES=[
  ['ilm','طَالِبُ العِلْم','Seeker of knowledge',['Collect 25 words','اجمع ٢٥ كلمة'],()=>[Object.keys(S.words).length,25]],
@@ -282,10 +292,13 @@ function noise(d,f,v,ty='lowpass'){if(S.mute||!AC)return;const n=AC.sampleRate*d
  const s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;q.type=ty;q.frequency.value=f;g.gain.value=v;s.connect(q).connect(g).connect(AC.destination);s.start()}
 function blip(f1,f2,d,v){if(S.mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start();o.stop(t+d)}
 /* recorded Arabic pronunciations: one file, cut by the times in VO */
-const VO={"ألف":[0.18,0.756],"باء":[1.085,0.736],"تاء":[1.97,0.606],"ثاء":[2.726,0.696],"جيم":[3.571,0.796],"حاء":[4.517,0.696],"خاء":[5.362,0.716],"دال":[6.227,0.826],"ذال":[7.202,0.846],"راء":[8.197,0.696],"زاي":[9.043,0.776],"سين":[9.968,0.816],"شين":[10.933,0.806],"صاد":[11.888,0.895],"ضاد":[12.933,0.716],"طاء":[13.798,0.586],"ظاء":[14.534,0.726],"عين":[15.409,0.776],"غين":[16.334,0.806],"فاء":[17.289,0.686],"قاف":[18.125,0.796],"كاف":[19.07,0.796],"لام":[20.015,0.786],"ميم":[20.95,0.796],"نون":[21.895,0.806],"هاء":[22.85,0.646],"واو":[23.646,0.816],"ياء":[24.611,0.676],"شمس":[25.436,0.984],"قمر":[26.57,0.705],"ماء":[27.424,0.715],"شجرة":[28.289,0.865],"سماء":[29.303,0.855],"أرض":[30.307,0.515],"بحر":[30.972,0.805],"جبل":[31.926,0.795],"كتاب":[32.87,0.924],"قلم":[33.944,0.595],"مدرسة":[34.689,0.974],"درس":[35.813,0.924],"معلّم":[36.887,0.885],"طالب":[37.921,0.655],"بيت":[38.725,0.855],"باب":[39.729,0.675],"خبز":[40.554,0.805],"تمر":[41.508,0.645],"لبن":[42.302,0.705],"عسل":[43.157,0.725],"فاكهة":[44.031,0.915],"لحم":[45.095,0.735],"أرز":[45.98,0.765],"ملح":[46.894,0.845],"واحد":[47.888,0.765],"اثنان":[48.802,0.835],"ثلاثة":[49.786,0.934],"أربعة":[50.87,0.845],"خمسة":[51.864,0.845],"ستة":[52.858,0.855],"سبعة":[53.863,0.845],"ثمانية":[54.857,0.984],"تسعة":[55.99,0.745],"عشرة":[56.885,0.835],"مئة وأربعة عشر":[57.869,1.992],"ثلاثون":[60.01,0.954],"اثنا عشر":[61.114,1.084],"أربعون":[62.348,0.875],"ثلاثة وستون":[63.372,1.653],"الكذب":[65.174,0.825],"الخيانة":[66.148,1.094],"الغش":[67.392,1.004],"الصدق":[68.546,0.934],"الأمانة":[69.629,1.064],"الوفاء":[70.843,0.954],"الغيبة":[71.947,0.974],"النميمة":[73.071,1.024],"الحسد":[74.244,0.865],"السخرية":[75.258,1.134],"الرحمة":[76.542,0.974],"الأخوة":[77.666,1.084],"التعاون":[78.899,1.124],"الكبر":[80.173,0.885],"الغضب":[81.207,0.815],"البخل":[82.171,0.915],"الكسل":[83.235,0.934],"الإسراف":[84.319,1.184],"الصبر":[85.652,0.885],"الشكر":[86.686,0.865],"التواضع":[87.7,1.134],"الكرم":[88.984,0.855],"أحمر":[89.988,0.765],"أزرق":[90.902,0.895],"أخضر":[91.946,0.775],"أصفر":[92.87,0.765],"أبيض":[93.785,0.695],"أسود":[94.629,0.705],"بني":[95.483,0.825],"برتقالي":[96.458,1.024],"رأس":[97.631,0.905],"أذن":[98.685,0.655],"أنف":[99.49,0.805],"فم":[100.444,0.655],"يد":[101.248,0.735],"قدم":[102.133,0.695],"قلب":[102.977,0.585],"قطة":[103.712,0.715],"جمل":[104.576,0.745],"حصان":[105.471,0.795],"طائر":[106.415,0.735],"سمكة":[107.299,0.875],"أسد":[108.323,0.645],"بقرة":[109.118,0.845],"فيل":[110.112,0.795]};let vbuf,vsrc,vraw;
+const VO={"ألف":[0.18,0.756],"باء":[1.085,0.736],"تاء":[1.97,0.606],"ثاء":[2.726,0.696],"جيم":[3.571,0.796],"حاء":[4.517,0.696],"خاء":[5.362,0.716],"دال":[6.227,0.826],"ذال":[7.202,0.846],"راء":[8.197,0.696],"زاي":[9.043,0.776],"سين":[9.968,0.816],"شين":[10.933,0.806],"صاد":[11.888,0.895],"ضاد":[12.933,0.716],"طاء":[13.798,0.586],"ظاء":[14.534,0.726],"عين":[15.409,0.776],"غين":[16.334,0.806],"فاء":[17.289,0.686],"قاف":[18.125,0.796],"كاف":[19.07,0.796],"لام":[20.015,0.786],"ميم":[20.95,0.796],"نون":[21.895,0.806],"هاء":[22.85,0.646],"واو":[23.646,0.816],"ياء":[24.611,0.676],"شمس":[25.436,0.984],"قمر":[26.57,0.705],"ماء":[27.424,0.715],"شجرة":[28.289,0.865],"سماء":[29.303,0.855],"أرض":[30.307,0.515],"بحر":[30.972,0.805],"جبل":[31.926,0.795],"كتاب":[32.87,0.924],"قلم":[33.944,0.595],"مدرسة":[34.689,0.974],"درس":[35.813,0.924],"معلّم":[36.887,0.885],"طالب":[37.921,0.655],"بيت":[38.725,0.855],"باب":[39.729,0.675],"خبز":[40.554,0.805],"تمر":[41.508,0.645],"لبن":[42.302,0.705],"عسل":[43.157,0.725],"فاكهة":[44.031,0.915],"لحم":[45.095,0.735],"أرز":[45.98,0.765],"ملح":[46.894,0.845],"واحد":[47.888,0.765],"اثنان":[48.802,0.835],"ثلاثة":[49.786,0.934],"أربعة":[50.87,0.845],"خمسة":[51.864,0.845],"ستة":[52.858,0.855],"سبعة":[53.863,0.845],"ثمانية":[54.857,0.984],"تسعة":[55.99,0.745],"عشرة":[56.885,0.835],"مئة وأربعة عشر":[57.869,1.992],"ثلاثون":[60.01,0.954],"اثنا عشر":[61.114,1.084],"أربعون":[62.348,0.875],"ثلاثة وستون":[63.372,1.653],"الكذب":[65.174,0.825],"الخيانة":[66.148,1.094],"الغش":[67.392,1.004],"الصدق":[68.546,0.934],"الأمانة":[69.629,1.064],"الوفاء":[70.843,0.954],"الغيبة":[71.947,0.974],"النميمة":[73.071,1.024],"الحسد":[74.244,0.865],"السخرية":[75.258,1.134],"الرحمة":[76.542,0.974],"الأخوة":[77.666,1.084],"التعاون":[78.899,1.124],"الكبر":[80.173,0.885],"الغضب":[81.207,0.815],"البخل":[82.171,0.915],"الكسل":[83.235,0.934],"الإسراف":[84.319,1.184],"الصبر":[85.652,0.885],"الشكر":[86.686,0.865],"التواضع":[87.7,1.134],"الكرم":[88.984,0.855],"أحمر":[89.988,0.765],"أزرق":[90.902,0.895],"أخضر":[91.946,0.775],"أصفر":[92.87,0.765],"أبيض":[93.785,0.695],"أسود":[94.629,0.705],"بني":[95.483,0.825],"برتقالي":[96.458,1.024],"رأس":[97.631,0.905],"أذن":[98.685,0.655],"أنف":[99.49,0.805],"فم":[100.444,0.655],"يد":[101.248,0.735],"قدم":[102.133,0.695],"قلب":[102.977,0.585],"قطة":[103.712,0.715],"جمل":[104.576,0.745],"حصان":[105.471,0.795],"طائر":[106.415,0.735],"سمكة":[107.299,0.875],"أسد":[108.323,0.645],"بقرة":[109.118,0.845],"فيل":[110.112,0.795]};let vbuf,vsrc=[],vraw;
 const getVoice=()=>vraw=vraw||fetch('voice-3.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject());getVoice().catch(()=>vraw=0);
 const loadVoice=()=>{if(vbuf||!AC)return;vbuf=1;getVoice().then(b=>new Promise((y,n)=>AC.decodeAudioData(b,y,n))).then(b=>vbuf=b).catch(()=>{vbuf=0;vraw=0})};
-function say(t){if(S.mute||!AC)return;const c=VO[t];if(!c||!vbuf||vbuf===1){/* not recorded yet: use the device's Arabic voice if it has one */try{const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.8;speechSynthesis.speak(u)}}catch(e){}return}try{vsrc&&vsrc.stop()}catch(e){}vsrc=AC.createBufferSource();const g=AC.createGain();g.gain.value=1.5;vsrc.buffer=vbuf;vsrc.connect(g).connect(AC.destination);vsrc.start(0,c[0],c[1])}
+function say(t){if(S.mute||!AC)return;const parts=t.split('+'),cs=parts.map(x=>VO[x]);if(!cs.every(Boolean)||!vbuf||vbuf===1){/* not recorded yet: use the device's Arabic voice if it has one */try{const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(parts.join(' '));u.voice=v;u.lang=v.lang;u.rate=.8;speechSynthesis.speak(u)}}catch(e){}return}
+ for(const x of vsrc)try{x.stop()}catch(e){}
+ /* joined letters are named one after the other, as in the Qaida */
+ let at=AC.currentTime;vsrc=cs.map(c=>{const b=AC.createBufferSource(),g=AC.createGain();g.gain.value=1.5;b.buffer=vbuf;b.connect(g).connect(AC.destination);b.start(at,c[0],c[1]);at+=c[1]+.06;return b})}
 /* knocks: each material has its own voice */
 let lastKnock=0;
 function knock(k,v){const n=performance.now();if(n-lastKnock<55)return;lastKnock=n;v=Math.min(1,v);if(k=='s'){noise(.16,260,.9*v);blip(95,60,.12,.3*v)}else if(k=='i'||k=='g'){noise(.08,3600,.3*v,'highpass');blip(1500,900,.09,.09*v)}else if(k=='T'){noise(.05,2400,.25*v,'bandpass');blip(520,330,.08,.16*v)}else{noise(.07,750,.6*v);blip(230,130,.09,.28*v)}}
@@ -508,7 +521,7 @@ function handle(){const ev=events;events=[];for(const[o,e]of ev){if(e.dead)conti
 const LEVELS={practice:{n:['Practice','تدريب'],time:1,balls:8,help:.5,pts:0,d:['No timer, and mistakes are fine','بلا وقت، ولا بأس بالخطأ']},easy:{n:['Easy','سهل'],time:1.5,balls:6,help:.5,pts:1,d:['More time and help','وقت أطول ومساعدة']},hard:{n:['Hard','صعب'],time:1,balls:3,help:0,pts:2,d:['Less time, no help, double points','وقت أقل بلا مساعدة ونقاط مضاعفة']}};
 const LVL=()=>LEVELS[S.lvl]||LEVELS.easy,canMean=n=>(n>2&&n<7)||(n>11&&n<15);
 /* ---------- rules: clock, lanterns, score ---------- */
-const TIME=[20,18,16,20,18,16,16,20,20,20,16,14,20,18,16,16],LAMPS=3;
+const TIME=[20,18,16,20,18,16,16,20,20,20,16,14,20,18,16,16,20,20,20],LAMPS=3;
 {const p=[];for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,q=i%2?23.5:30;p.push((Math.cos(a)*q).toFixed(1)+' '+(Math.sin(a)*q).toFixed(1))}for(const i of['tb','tr'])$(i).setAttribute('d','M'+p.join('L')+'Z')}
 function judge(e,aimed){if(G.over)return;const it=e.it,cur=G.q[0],ok=it===cur,p=e.b.position;if(!ok&&aimed!==cur)return;
  if(ok){S.words[id(it)]=1;counted();save();G.q=G.q.filter(x=>x!==it);G.combo=Math.min(5,G.combo+1);S.miss[id(it)]=Math.max(0,(S.miss[id(it)]||0)-1);const pt=(100+(G.free?0:Math.ceil(G.t)*10))*G.combo*(G.ear&&S.mute?1:LVL().pts||1);G.score+=pt;popAt(p,'+'+num(pt)+(G.combo>1?'  ×'+num(G.combo):''));
@@ -518,10 +531,10 @@ function judge(e,aimed){if(G.over)return;const it=e.it,cur=G.q[0],ok=it===cur,p=
   if(!G.q.length){G.over=1;const g=G;setTimeout(()=>g===G&&mode=='play'&&win(),1500)}else next()}
  /* another bad trait: not the one asked for, but no harm done */
  else if(it[3]=='bad'){G.wait=1.2;toast(it,t('Not yet, listen again','ليس الآن، اسمع مرة أخرى'))}
- else{G.miss++;S.miss[id(cur)]=2;if(it[3]=='good')G.hurt++;e.m.material.color.set('#ff7fa5');setTimeout(()=>e.m.material.color.set('#fff'),700);G.wait=1.5;toast(it,it[3]=='good'?t('Good trait, protect it','خُلُق حسن، حافظ عليه'):t('Not this one','ليس هذا'),1);setTimeout(()=>say(it[2]),200);strike()}}
+ else{G.miss++;S.miss[id(cur)]=2;if(it[3]=='good')G.hurt++;e.m.material.color.set('#ff7fa5');setTimeout(()=>e.m.material.color.set('#fff'),700);G.wait=G.pairs?2.2:1.5;toast(it,it[3]=='good'?t('Good trait, protect it','خُلُق حسن، حافظ عليه'):t('Not this one','ليس هذا'),1);setTimeout(()=>say(it[2]),200);strike()}}
 function strike(){G.combo=0;if(!G.free){G.lamps--;lampOut()}blip(220,110,.35,.22);noise(.25,2600,.2,'bandpass');shake=.2;hud();if(G.lamps<=0)over(t('All the lanterns went out','انطفأت الفوانيس'))}
 function timeout(){const it=G.q.shift();G.q.push(it);G.miss++;S.miss[id(it)]=2;toast(it,t('Time is up','انتهى الوقت'),1);setTimeout(()=>say(it[2]),200);strike();if(!G.over)next()}
-function next(){G.t=G.T;G.sec=0;G.shown=!G.ear;G.wait=G.ear?1.25:0;G.fw=0;askNow()}
+function next(){G.t=G.T;G.sec=0;G.shown=!G.ear;G.wait=G.pairs?2.1:G.ear?1.25:0;G.fw=0;askNow()}
 /* listening stages: the word is spoken, its meaning appears only after half the time (or at once when sound is off) */
 function speakAsk(){const v=S.mute||!AC?'off':vbuf===1?'loading':vbuf?'ready':'off';if(v=='loading'&&G.late<1){/* a short wait for the voice, once a stage; after that the clue is shown */G.late+=.25;G.wait=.25;$('askB').textContent=t('Loading the voice…','يجري تحميل الصوت…');return}if(v=='ready'){askNow();say(G.q[0][2]);wave()}else reveal()}
 function reveal(){if(!G.shown){G.shown=1;askNow()}}
@@ -536,9 +549,9 @@ function askNow(){$('rep').hidden=!G.ear;$('askS').textContent=G.ear?(G.w==3?t('
 function hud(){$('score').innerHTML=`${G.score?num(G.score):'&nbsp;'}<small>${G.free?t('Practice','تدريب'):G.combo>1?t('Streak ×','متتالية ×')+num(G.combo):''}</small>`}
 function hudBalls(){$('balls').innerHTML=[...Array(G.max)].map((_,i)=>`<i class="${i<G.left?'':'u'}"></i>`).join('');$('balls').setAttribute('aria-label',G.left+t(' balls left',' كرات متبقية'))}
 function build(n){const free=S.lvl=='practice';const lv=LV[n],w=worldOf(n);const slots=lv.g.join('').split('T').length-1;
- /* new words first, then missed ones, then the rest */rank=x=>!S.words[id(x)]?0:S.miss[id(x)]?1:2,fresh=a=>shuf(a).sort((x,y)=>rank(x)-rank(y)),on=w==3?shuf(lv.p):fresh(lv.p).slice(0,slots);
+ /* new words first, then missed ones, then the rest */rank=x=>!S.words[id(x)]?0:S.miss[id(x)]?1:2,fresh=a=>shuf(a).sort((x,y)=>rank(x)-rank(y)),both=()=>{const a=lv.p.flatMap((x,i)=>i%2?[]:[[x,lv.p[i+1]]]),k=y=>Math.min(rank(y[0]),rank(y[1]));return shuf(a).sort((x,y)=>k(x)-k(y)).slice(0,slots/2).flat()},on=w==3?shuf(lv.p):lv.pairs?both():fresh(lv.p).slice(0,slots);
  const q=shuf(fresh(w==3?on.filter(x=>x[3]=='bad'):on).slice(0,lv.ask)),ear=w!=2||n==6,N=lv.ask+LVL().balls,T=Math.round(TIME[n]*LVL().time);
- G={n,w,q,ear,shown:!ear,wait:ear?.7:0,late:0,free:!!free,T,t:T,mean:!AR()&&S.mean&&canMean(n),sec:0,lamps:LAMPS,combo:0,score:0,miss:0,hurt:0,got:[],over:0,left:N,max:N};theme(w);newWorld();lampsReset();$('dim').className='';slow=1;layout(lv.g,0,shuf(on));if(lv.f)layout(lv.f,1.12,[],1)}
+ G={n,w,q,ear,pairs:lv.pairs,shown:!ear,wait:ear?.7:0,late:0,free:!!free,T,t:T,mean:!AR()&&S.mean&&canMean(n),sec:0,lamps:LAMPS,combo:0,score:0,miss:0,hurt:0,got:[],over:0,left:N,max:N};theme(w);newWorld();lampsReset();$('dim').className='';slow=1;layout(lv.g,0,shuf(on));if(lv.f)layout(lv.f,1.12,[],1)}
 function show(v){if(v!='home'&&!deep&&onSite){deep=1;history.pushState({fanoos:1},'')}for(const i of['home','hud','card'])$(i).hidden=!(i==v||(v=='card'&&i=='hud'&&mode=='play'));$('card').className='view'}
 function play(n){mode='play';view={v:'play',n};build(n);show('hud');askNow();hudBalls();hud();$('toast').style.opacity=0;$('pop').className='';$('hint').hidden=!!S.hinted;$('ask').hidden=false;$('balls').hidden=false;
  const d=new Date(),k=[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');if(!S.days.includes(k))S.days.push(k);counted();save();document.activeElement?.blur()}
@@ -586,8 +599,8 @@ function over(why){G.over=1;const g=G,n=G.n,q=[...G.q];S.lost[n]=1;const rec=!G.
  setTimeout(()=>{if(g!==G||mode!='play')return;slow=1;$('ask').hidden=true;$('balls').hidden=true;
   card(`<h2>${t('Game over','انتهت اللعبة')}</h2><p class="lead">${why}</p><div class="figs"><div><b>${G.score?num(G.score):t('0','صفر')}</b><span>${rec?t('New best score','رقم قياسي جديد'):t('Score','النقاط')}</span></div></div>${gotTiles(G.got)}${chips(q)}<button class="big tile" id="rp">${t('Play again','العب ثانية')}</button><div class="row"><button class="sub tile" id="ls">${t('Study','راجع')}</button>${shareBtn()}<button class="sub tile" id="mp">${t('Home','الرئيسية')}</button></div>`,q,'over');
   wireShare();$('rp').onclick=()=>play(n);$('ls').onclick=()=>lesson(n);$('mp').onclick=home},1700)}
-/* a stage opens when the one before it is won, with or without the timer */
-const open=n=>{const a=STAGES[worldOf(n)],b=a[a.indexOf(n)-1];return b==null||!!(S.stars[b]||S.pass[b]||S.stars[n])};
+/* a stage opens when the one before it is won, with or without the timer. Joined letters (16) are open to all who know the letters already */
+const open=n=>{const a=STAGES[worldOf(n)],b=a[a.indexOf(n)-1];return b==null||n==16||!!(S.stars[b]||S.pass[b]||S.stars[n])};
 const found=n=>LV[n].p.filter(x=>S.words[id(x)]).length,allWon=()=>SEQ.every(n=>S.stars[n]);
 /* what Play opens: the next new stage, then one won only in practice, then one with words to find, then the fewest stars */
 const nextLv=()=>SEQ.find(n=>!S.stars[n]&&!S.pass[n])??SEQ.find(n=>!S.stars[n])??SEQ.find(n=>found(n)<LV[n].p.length)??[...SEQ].sort((a,b)=>S.stars[a]-S.stars[b])[0];
@@ -623,6 +636,8 @@ $('rep').onclick=()=>{if(mode!='play'||G.over||G.wait>0)return;wake();if(S.mute|
 $('hud').addEventListener('click',e=>{if(e.detail)document.activeElement?.blur()});
 $('lang').onclick=()=>{S.lang=AR()?'en':'ar';save();applyLang();home()};
 $('cont').onclick=()=>lesson(nextLv());
+/* the first tap anywhere gets the voice ready, so that the first word tapped is already heard */
+addEventListener('click',wake,{once:true,capture:true});
 $('bSnd').onclick=()=>{S.mute=S.mute?0:1;save();snd()};
 $('bHome').onclick=home;$('bRe').onclick=()=>play(G.n);
 $('bBook').onclick=()=>{const all=LV.flatMap(l=>l.p),k=new Set(),p=all.filter(x=>!k.has(x[0]+x[1])&&k.add(x[0]+x[1]));card(`<h2>${t('Word book','دفتر الكلمات')}</h2><p class="lead">${t('Words you have found are bright. Tap to hear them.','الكلمات التي وجدتها واضحة. اضغط لتسمعها.')}</p>${chips(p,1)}<button class="big tile" id="mp">${t('Back','رجوع')}</button>`,p);$('mp').onclick=home};

@@ -6,8 +6,8 @@ Hear the word. Find it in Arabic. Hit it before the lanterns go out.
 
 Fanoos turns Arabic practice into a quick aiming game. A clear voice says an Arabic letter or word, you find where it is written, and then its meaning appears.
 
-FIVE WORLDS, SIXTEEN STAGES
-• Letters: all 28 letters of the Arabic alphabet
+FIVE WORLDS, NINETEEN STAGES
+• Letters: all 28 letters of the Arabic alphabet, then two letters joined, both ways round
 • Everyday: colours, body and animals
 • Words: nature, learning and food
 • Numbers: one to ten, then numbers every Muslim learns, such as the daily prayers and the surahs of the Quran
@@ -36,7 +36,7 @@ Voice: elevenlabs.io
 
 فانوس لعبة تصويب سريعة لتعلّم العربية، تسمع الكلمة بصوت واضح ثم تبحث عنها مكتوبة.
 
-• الحروف: حروف العربية الثمانية والعشرون
+• الحروف: حروف العربية الثمانية والعشرون، ثم حرفان متصلان طردًا وعكسًا
 • حولنا: الألوان والجسم والحيوانات
 • الكلمات: الطبيعة والتعلّم والطعام
 • الأعداد: من واحد إلى عشرة، وأعداد يحتاج إليها كل مسلم
