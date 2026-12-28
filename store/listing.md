@@ -6,7 +6,7 @@ Hear the word. Find it in Arabic. Hit it before the lanterns go out.
 
 Fanoos turns Arabic practice into a quick aiming game. A clear voice says an Arabic letter or word, you find where it is written, and then its meaning appears.
 
-FIVE WORLDS, FIFTEEN STAGES
+FIVE WORLDS, SIXTEEN STAGES
 • Letters: all 28 letters of the Arabic alphabet
 • Everyday: colours, body and animals
 • Words: nature, learning and food

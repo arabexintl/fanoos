@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fanoos</title>
-<meta name="claude:search" content="A simple timed 3D aiming game, in English or fully in Arabic, for learning Arabic letters, words, numbers and Islamic character. The player hears an Arabic word, finds the block where it is written and hits it, then sees its meaning. Three hanging lanterns are the lives; when they go out it is game over. Five painted arch gates lead to fifteen stages, with a word book, value badges and a Quran verse after each stage.">
+<meta name="claude:search" content="A simple timed 3D aiming game, in English or fully in Arabic, for learning Arabic letters, words, numbers and Islamic character. The player hears an Arabic word, finds the block where it is written and hits it, then sees its meaning. Three hanging lanterns are the lives; when they go out it is game over. Five painted arch gates lead to sixteen stages, with a word book, value badges and a Quran verse after each stage.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="fonts-2.css">
 <style>
@@ -46,7 +46,7 @@ h1,h2,p{margin:0}
 .big:active{transform:scale(.98)}
 #home .big{max-width:460px;margin-top:16px;flex:none}
 #menu{display:flex;justify-content:center;gap:6px;width:100%;max-width:440px;margin-top:8px}#menu button{flex:1;display:grid;justify-items:center;gap:0;font-size:15px;font-weight:600;padding:4px}#menu svg{width:26px;height:26px;fill:none;stroke:#ffd98a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.lvb{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:66px;--c:#f1eadb;--r:10px;text-align:start;font-weight:700;font-size:18px;line-height:1.25;margin-top:10px}.lvb i{font-style:normal;font-weight:800;font-size:26px;text-align:center;color:var(--pom)}.lvb:disabled{opacity:.45}
+.lvb{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:66px;--c:#f1eadb;--r:10px;text-align:start;font-weight:700;font-size:18px;line-height:1.25;margin-top:10px}.lvb i{font-style:normal;font-weight:800;font-size:26px;text-align:center;color:var(--pom)}.lvb:disabled{opacity:.45}.lvb small{display:block;font-size:13px;font-weight:600;color:var(--soft)}.lvb .hd{text-align:center;color:#b3123f;font-weight:800}
 .row{display:flex;gap:10px;margin-top:14px;width:100%;max-width:440px}
 .sub{--c:#1c5960;--r:9px;font-weight:600;flex:1;min-height:48px;padding:0 6px}
 a.sub{display:grid;place-items:center;color:inherit;text-decoration:none}
@@ -117,6 +117,16 @@ a.sub{display:grid;place-items:center;color:inherit;text-decoration:none}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 62% at 50% 52%,#0000 55%,#01141a9e)}
 #dim{position:fixed;inset:0;background:radial-gradient(circle at 50% 55%,#2a051400,#16020bd9);opacity:0;transition:opacity 1.2s;pointer-events:none}
 #dim.on{opacity:1}
+/* a phone held sideways: one slim bar on top, so the lanterns and the blocks stay in view */
+@media(max-height:500px) and (orientation:landscape){
+#hud{padding:6px 12px 0}#bar{position:absolute;top:6px;left:12px;right:12px;width:auto;max-width:none}
+#score{justify-self:end;margin-inline-end:10px;font-size:20px}#score small{font-size:12px}
+#ask{margin-top:0;max-width:min(430px,calc(100% - 260px));min-height:52px;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;padding:3px 8px}
+#ask small{font-size:12px;line-height:1.15}#ask b{font-size:17px;line-height:1.15;margin:0}#tm{width:44px;height:44px}#tm span{font-size:17px}#rep{width:44px;height:44px;min-height:0}#rep svg{width:24px;height:24px}
+#balls{padding:10px 10px 6px}#balls i{width:14px;height:14px}
+#hint{left:12px;right:auto;bottom:34px;margin:0;max-width:170px;font-size:15px;padding:8px 12px}
+#home #lamp,#home #tag{display:none}#home h1{font-size:40px;line-height:1.15}#home #ttl2{font-size:22px;margin:-8px 0 4px}[dir=rtl] #home h1{margin-bottom:4px}
+#home #gates{max-width:400px}#home .gate canvas{margin-bottom:2px}#home .big{margin-top:8px;min-height:48px}#home #menu{margin-top:2px}#credit{min-height:32px}}
 </style>
 <div id="vig"></div><div id="dim"></div>
 <section class="view" id="hud" hidden>
@@ -183,26 +193,27 @@ const WORLDS=[
  {n:['Character','الأخلاق'],dk:'#3a1034',wall:'#8a2560',wt:'#7a2a86',sun:'#ffe3dc',t:['#97164f','#ee6f98','#f7b42c'],ask:['Smash this bad trait','حطّم هذا الخُلُق السيّئ']},
  {n:['Everyday','حولنا'],dk:'#0f3a24',wall:'#2b7a45',wt:'#1a8f7a',sun:'#fff6d8',t:['#1d6a3a','#7cc452','#f7b42c'],ask:['Find this word','ما هذه الكلمة؟']}
 ];
-/* order on the home screen and of play; a world's stages are its index*3, +1, +2 */
-const ORDER=[0,4,1,2,3],SEQ=ORDER.flatMap(w=>[w*3,w*3+1,w*3+2]);
+/* STAGES: the stages of each world, by their place in LV. Saved stars use that place, so add new stages at the end of LV.
+   ORDER: worlds on the home screen and in play */
+const STAGES=[[0,1,2,15],[3,4,5],[6,7,8],[9,10,11],[12,13,14]],ORDER=[0,4,1,2,3],SEQ=ORDER.flatMap(w=>STAGES[w]),worldOf=n=>STAGES.findIndex(a=>a.includes(n));
 const LV=[
  {t:['Alif to Khaa','من الألف إلى الخاء'],ask:3,g:['.TT.','TwwT'],
   p:L('ا,Alif,ألف|ب,Baa,باء|ت,Taa,تاء|ث,Thaa,ثاء|ج,Jeem,جيم|ح,Haa (ḥ),حاء|خ,Khaa,خاء'),
   q:['ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ','Read in the name of your Lord who created.','Al-ʿAlaq 96:1','العلق ٩٦:١']},
- {t:['Daal to Daad','من الدال إلى الضاد'],ask:4,g:['T..T','gTTg','----','w..w'],
+ {t:['Daal to Daad','من الدال إلى الضاد'],ask:4,g:['T..T','gTTg','----','T..T'],
   p:L('د,Daal,دال|ذ,Dhaal,ذال|ر,Raa,راء|ز,Zaay,زاي|س,Seen,سين|ش,Sheen,شين|ص,Saad (ṣ),صاد|ض,Daad (ḍ),ضاد'),
   q:['إِنَّآ أَنزَلْنَـٰهُ قُرْءَٰنًا عَرَبِيًّا لَّعَلَّكُمْ تَعْقِلُونَ','We have sent it down as an Arabic Quran so that you may understand.','Yusuf 12:2','يوسف ١٢:٢']},
- {t:['Taa to Yaa','من الطاء إلى الياء'],ask:5,g:['.TT.','----','TwwT','----','gTTg'],f:['....','....','g..g'],
-  p:L('ط,Taa (ṭ),طاء|ظ,Dhaa (ẓ),ظاء|ع,Ayn,عين|غ,Ghayn,غين|ف,Faa,فاء|ق,Qaaf,قاف|ك,Kaaf,كاف|ل,Laam,لام|م,Meem,ميم|ن,Noon,نون|ه,Haa (h),هاء|و,Waaw,واو|ي,Yaa,ياء'),
+ {t:['Taa to Kaaf','من الطاء إلى الكاف'],ask:5,g:['.TT.','----','TwwT','----','gTTg'],f:['....','....','g..g'],
+  p:L('ط,Taa (ṭ),طاء|ظ,Dhaa (ẓ),ظاء|ع,Ayn,عين|غ,Ghayn,غين|ف,Faa,فاء|ق,Qaaf,قاف|ك,Kaaf,كاف'),
   q:['وَقُل رَّبِّ زِدْنِى عِلْمًا','And say: my Lord, increase me in knowledge.','From Ta-Ha 20:114','من سورة طه ٢٠:١١٤']},
- {t:['Nature','الطبيعة'],ask:4,g:['T..T','----','TwwT'],f:['.gg.'],
+ {t:['Nature','الطبيعة'],ask:4,g:['TTTT','----','TwwT'],f:['.gg.'],
   p:L('شَمْس,Sun,شمس,,تضيء النهار|قَمَر,Moon,قمر,,ينير الليل|مَاء,Water,ماء,,نشربه عند العطش|شَجَرَة,Tree,شجرة,,لها جذور وأغصان وأوراق|سَمَاء,Sky,سماء,,فوقنا وفيها النجوم|أَرْض,Earth,أرض,,نعيش عليها|بَحْر,Sea,بحر,,ماؤه مالح وتسبح فيه الأسماك|جَبَل,Mountain,جبل,,صخر عالٍ شامخ'),
   q:['ٱلشَّمْسُ وَٱلْقَمَرُ بِحُسْبَانٍ','The sun and the moon move by precise calculation.','Ar-Rahman 55:5','الرحمن ٥٥:٥']},
  {t:['Learning','التعلّم'],ask:4,g:['TT.T','----','wTwT'],f:['g..g'],
   p:L('كِتَاب,Book,كتاب,,نقرأ فيه|قَلَم,Pen,قلم,,نكتب به|مَدْرَسَة,School,مدرسة,,نتعلّم فيها|دَرْس,Lesson,درس,,يشرحه المعلّم في الصفّ|مُعَلِّم,Teacher,معلّم,,يعلّم الطلاب|طَالِب,Student,طالب,,يطلب العلم|بَيْت,House,بيت,,نسكن فيه|بَاب,Door,باب,,ندخل منه ونخرج'),
   q:['نٓ ۚ وَٱلْقَلَمِ وَمَا يَسْطُرُونَ','Nun. By the pen and what they write.','Al-Qalam 68:1','القلم ٦٨:١']},
- {t:['Food','الطعام'],ask:5,g:['TT.T','----','TBwT','----','s..s'],
-  p:L('خُبْز,Bread,خبز,,يُصنع من الدقيق في الفرن|تَمْر,Dates,تمر,,ثمر النخل|لَبَن,Milk,لبن,,شراب أبيض من البقر والغنم|عَسَل,Honey,عسل,,يصنعه النحل|فَاكِهَة,Fruit,فاكهة,,كالتفّاح والعنب|لَحْم,Meat,لحم,,نأخذه من الأنعام|أَرُزّ,Rice,أرز,,حبوب بيضاء تُطبخ|مِلْح,Salt,ملح,,يجعل الطعام مالحًا'),
+ {t:['Food','الطعام'],ask:5,g:['TTTT','----','TBTT','----','s..s'],
+  p:L('خُبْز,Bread,خبز,,يُصنع من الدقيق في الفرن|تَمْر,Dates,تمر,,ثمر النخل|لَبَن,Milk,لبن,,الحليب الذي نشربه من البقر والغنم|عَسَل,Honey,عسل,,يصنعه النحل|فَاكِهَة,Fruit,فاكهة,,كالتفّاح والعنب|لَحْم,Meat,لحم,,نأخذه من الأنعام|أَرُزّ,Rice,أرز,,حبوب بيضاء تُطبخ|مِلْح,Salt,ملح,,نرشّه على الطعام ليطيب طعمه'),
   q:['وَكُلُوا۟ وَٱشْرَبُوا۟ وَلَا تُسْرِفُوٓا۟','Eat and drink, but do not waste.','From Al-Aʿraf 7:31','من سورة الأعراف ٧:٣١']},
  {t:['One to ten','من واحد إلى عشرة'],ask:5,g:['T..T','TiiT','----','sTTs'],
   p:L('١,One,واحد|٢,Two,اثنان|٣,Three,ثلاثة|٤,Four,أربعة|٥,Five,خمسة|٦,Six,ستة|٧,Seven,سبعة|٨,Eight,ثمانية|٩,Nine,تسعة|١٠,Ten,عشرة'),
@@ -220,23 +231,26 @@ const LV=[
   p:L('الغِيبَة,Backbiting,الغيبة,bad,ذكرك أخاك بما يكره|النَّمِيمَة,Tale-bearing,النميمة,bad,نقل الكلام بين الناس للإفساد|الحَسَد,Envy,الحسد,bad,تمنّي زوال نعمة الآخرين|السُّخْرِيَة,Mockery,السخرية,bad,الاستهزاء بالناس|الرَّحْمَة,Mercy,الرحمة,good,العطف على الخلق|الأُخُوَّة,Brotherhood,الأخوة,good,المحبة بين المؤمنين|التَّعَاوُن,Cooperation,التعاون,good,مساعدة بعضنا بعضًا على الخير'),
   q:['وَلَا يَغْتَب بَّعْضُكُم بَعْضًا','And do not backbite one another.','From Al-Hujurat 49:12','من سورة الحجرات ٤٩:١٢']},
  {t:['Patience and humility','الصبر والتواضع'],ask:5,g:['.TT.','----','TTBT','----','TTTT'],f:['g..g'],
-  p:L('الكِبْر,Arrogance,الكبر,bad,ردّ الحق واحتقار الناس|الغَضَب,Anger,الغضب,bad,ثورة النفس وعدم ضبطها|البُخْل,Miserliness,البخل,bad,منع المال مع القدرة|الكَسَل,Laziness,الكسل,bad,التثاقل عن العمل|الإِسْرَاف,Wastefulness,الإسراف,bad,تجاوز الحدّ في الإنفاق|الصَّبْر,Patience,الصبر,good,الثبات عند الشدّة|الشُّكْر,Gratitude,الشكر,good,الاعتراف بالنعمة|التَّوَاضُع,Humility,التواضع,good,لين الجانب مع الناس|الكَرَم,Generosity,الكرم,good,البذل والعطاء'),
+  p:L('الكِبْر,Arrogance,الكبر,bad,ردّ الحق واحتقار الناس|الغَضَب,Anger,الغضب,bad,ثورة النفس وعدم ضبطها|البُخْل,Miserliness,البخل,bad,منع ما يجب بذله من المال|الكَسَل,Laziness,الكسل,bad,التثاقل عن العمل|الإِسْرَاف,Wastefulness,الإسراف,bad,تجاوز الحدّ في الإنفاق|الصَّبْر,Patience,الصبر,good,الثبات عند الشدّة|الشُّكْر,Gratitude,الشكر,good,الاعتراف بالنعمة|التَّوَاضُع,Humility,التواضع,good,لين الجانب مع الناس|الكَرَم,Generosity,الكرم,good,البذل والعطاء'),
   q:['إِنَّ ٱللَّهَ مَعَ ٱلصَّـٰبِرِينَ','Surely Allah is with the patient.','From Al-Baqarah 2:153','من سورة البقرة ٢:١٥٣']},
- {t:['Colours','الألوان'],ask:4,g:['.TT.','TwwT','----','w..w'],
+ {t:['Colours','الألوان'],ask:4,g:['.TT.','TwwT','----','T..T'],
   p:L('أَحْمَر,Red,أحمر,,لون الطماطم|أَزْرَق,Blue,أزرق,,لون البحر|أَخْضَر,Green,أخضر,,لون العشب|أَصْفَر,Yellow,أصفر,,لون الليمون|أَبْيَض,White,أبيض,,لون الثلج|أَسْوَد,Black,أسود,,لون الفحم|بُنِّيّ,Brown,بني,,لون الخشب|بُرْتُقَالِيّ,Orange,برتقالي,,لون الجزر'),
   q:['وَمِنْ ءَايَـٰتِهِۦ خَلْقُ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضِ وَٱخْتِلَـٰفُ أَلْسِنَتِكُمْ وَأَلْوَٰنِكُمْ','Among His signs are the creation of the heavens and the earth, and the variety of your languages and colours.','From Ar-Rum 30:22','من سورة الروم ٣٠:٢٢']},
- {t:['Body','الجسم'],ask:4,g:['T..T','wTTw','----','g..g'],
-  p:L('رَأْس,Head,رأس,,فيه الوجه والعقل|عَيْن,Eye,عين,,نرى بها|أُذُن,Ear,أذن,,نسمع بها|أَنْف,Nose,أنف,,نشمّ به|فَم,Mouth,فم,,نأكل ونتكلّم به|يَد,Hand,يد,,نكتب بها|قَدَم,Foot,قدم,,نمشي بها|قَلْب,Heart,قلب,,ينبض في الصدر'),
+ {t:['Body','الجسم'],ask:4,g:['T..T','TTTT','----','g..g'],
+  p:L('رَأْس,Head,رأس,,فيه الوجه والشعر|عَيْن,Eye,عين,,نرى بها|أُذُن,Ear,أذن,,نسمع بها|أَنْف,Nose,أنف,,نشمّ به|فَم,Mouth,فم,,نأكل ونتكلّم به|يَد,Hand,يد,,نكتب بها|قَدَم,Foot,قدم,,نمشي بها|قَلْب,Heart,قلب,,ينبض في الصدر'),
   q:['وَجَعَلَ لَكُمُ ٱلسَّمْعَ وَٱلْأَبْصَـٰرَ وَٱلْأَفْـِٔدَةَ ۙ لَعَلَّكُمْ تَشْكُرُونَ','He gave you hearing, sight and hearts, so that you may be thankful.','From An-Nahl 16:78','من سورة النحل ١٦:٧٨']},
- {t:['Animals','الحيوانات'],ask:5,g:['TT.T','----','TwBT'],f:['.g..'],
+ {t:['Animals','الحيوانات'],ask:5,g:['TTTT','----','TTBT'],f:['.g..'],
   p:L('قِطَّة,Cat,قطة,,تموء وتصيد الفأر|جَمَل,Camel,جمل,,سفينة الصحراء|حِصَان,Horse,حصان,,يركبه الفارس|طَائِر,Bird,طائر,,له جناحان ويطير|سَمَكَة,Fish,سمكة,,تعيش في الماء|أَسَد,Lion,أسد,,ملك الغابة|بَقَرَة,Cow,بقرة,,تعطينا الحليب|فِيل,Elephant,فيل,,له خرطوم طويل'),
-  q:['أَفَلَا يَنظُرُونَ إِلَى ٱلْإِبِلِ كَيْفَ خُلِقَتْ','Do they not look at the camels, how they were created?','Al-Ghashiyah 88:17','الغاشية ٨٨:١٧']}
+  q:['أَفَلَا يَنظُرُونَ إِلَى ٱلْإِبِلِ كَيْفَ خُلِقَتْ','Do they not look at the camels, how they were created?','Al-Ghashiyah 88:17','الغاشية ٨٨:١٧']},
+ {t:['Laam to Yaa','من اللام إلى الياء'],ask:5,g:['.TT.','TwwT','----','iTTi'],
+  p:L('ل,Laam,لام|م,Meem,ميم|ن,Noon,نون|ه,Haa (h),هاء|و,Waaw,واو|ي,Yaa,ياء'),
+  q:['وَلَقَدْ يَسَّرْنَا ٱلْقُرْءَانَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ','We have made the Quran easy to remember. Is there anyone who will take heed?','Al-Qamar 54:17','القمر ٥٤:١٧']}
 ];
 const BADGES=[
  ['ilm','طَالِبُ العِلْم','Seeker of knowledge',['Collect 25 words','اجمع ٢٥ كلمة'],()=>[Object.keys(S.words).length,25]],
  ['itqan','الإِتْقَان','Excellence',['Win with all three lanterns still lit','فُز والفوانيس الثلاثة مضاءة']],
  ['sabr','الصَّبْر','Patience',['Win a stage you lost before','فُز في مرحلة خسرتها من قبل']],
- ['israf','تَرْكُ الإِسْرَاف','Avoiding waste',['Win with four or more balls left','فُز ومعك أربع كرات أو أكثر']],
+ ['israf','تَرْكُ الإِسْرَاف','Avoiding waste',['Win with four or more balls left, or two in Hard','فُز ومعك أربع كرات أو أكثر، أو كرتان في الصعب']],
  ['amana','الأَمَانَة','Trustworthiness',['Win a character stage without hitting a good trait','فُز في مرحلة الأخلاق دون إصابة خُلُق حسن']],
  ['muraja','المُرَاجَعَة','Revision',['Replay a stage you have won and win again','أعِد مرحلة فزت بها وفُز ثانية']],
  ['istiqama','الاِسْتِقَامَة','Consistency',['Play on three different days','العب في ثلاثة أيام مختلفة'],()=>[S.days.length,3]],
@@ -245,9 +259,13 @@ const BADGES=[
 
 /* ---------- state ---------- */
 const $=i=>document.getElementById(i),KEY='ilm-splash-1';
-let S={stars:{},words:{},badges:{},days:[],lost:{},best:{},mute:0,lang:'en',lvl:'easy',mean:'',miss:{},hinted:0};
+let S={stars:{},words:{},badges:{},days:[],lost:{},best:{},pass:{},hard:{},fin:0,mute:0,lang:'en',lvl:'easy',mean:'',miss:{},hinted:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* the name a word is saved under. A number with its own clue is saved with that clue, as 4 rakʿahs is not the same as 4 sacred months */
+const id=x=>x[4]&&/^[٠-٩]/.test(x[0])?x[0]+'|'+x[1]:x[0];
+/* older saves kept only the digits */
+{const tens=new Set(LV[6].p.map(x=>x[0]));for(const x of[...LV[7].p,...LV[8].p])if(!tens.has(x[0])&&S.words[x[0]]){S.words[id(x)]=1;delete S.words[x[0]]}}
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const star=(on,s=20)=>`<svg width="${s}" height="${s}" viewBox="-12 -12 24 24"><path d="M0-11 3.2-7.8H7.8V-3.2L11 0 7.8 3.2V7.8H3.2L0 11-3.2 7.8H-7.8V3.2L-11 0-7.8-3.2V-7.8H-3.2Z" fill="${on?'#f7b42c':'#0a2f3533'}"/></svg>`;
 
@@ -307,7 +325,9 @@ function gate(c,k){const W=WORLDS[k],g=c.getContext('2d'),w=c.width=400,h=c.heig
  g.save();arch(g,44,312,56,h);g.clip();const q=g.createLinearGradient(0,170,0,h);q.addColorStop(0,'#0000');q.addColorStop(1,'#000000b0');g.fillStyle=q;g.fillRect(0,0,w,h);g.restore()}
 
 /* ---------- 3D stage ---------- */
-const R=new T3.WebGLRenderer({canvas:cv,antialias:true});
+let R;try{R=new T3.WebGLRenderer({canvas:cv,antialias:true})}catch(e){
+ /* no 3D graphics: say so instead of showing buttons that do nothing */
+ for(const i of['lang','cont','menu','gates'])$(i).hidden=true;$('tag').innerHTML='This browser cannot show 3D graphics. Please open Fanoos in an up-to-date Chrome, Safari or Firefox.<br><span lang="ar" dir="rtl">هذا المتصفح لا يعرض الرسوم ثلاثية الأبعاد. افتح فانوس في متصفح حديث.</span>';$('tag').style.margin='8px 0 40px';throw e}
 R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=T3.PCFSoftShadowMap;R.outputEncoding=T3.sRGBEncoding;
 const sc=new T3.Scene(),cam=new T3.PerspectiveCamera(50,1,.1,90);
 /* small studio of light panels, so glaze, brass and glass have something to reflect */
@@ -369,6 +389,8 @@ const motes=new T3.Points(moteG,new T3.PointsMaterial({map:glowT,size:.2,transpa
 
 let themeW=-1;const thm={};
 function theme(w){if(w==themeW)return;themeW=w;const W=WORLDS[w];
+ /* let go of the last world's pictures, so that a small phone does not run out of memory */
+ for(const k in thm){Object.values(thm[k]).forEach(x=>x.dispose());delete thm[k]}for(const k in wtex){wtex[k].dispose();delete wtex[k]}
  const t=thm[w]=thm[w]||{p:tex(1536,768,(g,a,b)=>scene(g,a,b,w)),w:wallTex(w),s:tex(792,150,(g,a,b)=>{zellige(g,0,0,a,b,50,[W.t[1],W.t[0],W.t[2]],W.dk);g.fillStyle='#e0a033';g.fillRect(0,0,a,5);g.fillRect(0,b-5,a,5)}),f:tex(512,512,(g,a,b)=>{g.fillStyle=W.dk;g.fillRect(0,0,a,b);g.globalAlpha=.55;zellige(g,0,0,a,b,128,[W.t[0],W.wall,W.dk],W.dk)})};
  for(const[m,x]of[[pano.material,t.p],[wall.material,t.w],[plSide,t.s],[floorM,t.f]]){m.map=x;m.needsUpdate=true}
  sc.background=new T3.Color(W.dk);t.f.wrapS=t.f.wrapT=T3.RepeatWrapping;t.f.repeat.set(10,8);waterM.color.set(W.wt);enamel.color.set(W.t[0]);sun.color.set(W.sun)}
@@ -412,7 +434,7 @@ function add(k,x,y,z,o={}){let m,sh;
  if(k=='T'){m=new T3.Mesh(geo.b,mat({map:wordTex(G.mean?o.it[1]:o.it[0],WORLDS[G.w]),roughness:.28}));sh=V(BW/2,.5,.5)}
  else if(k=='-'){m=new T3.Mesh(plankGeo(o.len),M['-']);sh=V(o.len/2,.12,.55)}
  else if(k=='B'){m=new T3.Group();m.add(new T3.Mesh(geo.cyl,M.B));for(const h of[-.32,0,.32]){const r=new T3.Mesh(geo.band,M.Br);r.position.y=h;r.rotation.x=Math.PI/2;m.add(r)}sh=V(.45,.49,.45)}
- else if(o.front){m=new T3.Mesh(geo.f,M[k]);m.add(new T3.LineSegments(geo.fe,edgeM));sh=V(BW/2,.5,.11)}
+ else if(o.front){m=new T3.Mesh(geo.f,M[k]);const l=new T3.LineSegments(geo.fe,edgeM);l.raycast=()=>{};/* else taps up to one block away stick to the glass edge */m.add(l);sh=V(BW/2,.5,.11)}
  else{m=new T3.Mesh(geo.b,M[k]);sh=V(BW/2,.5,.5)}
  m.traverse(q=>{q.castShadow=k!='g';q.receiveShadow=true});
  const b=new CANNON.Body({mass:o.front?.5:MASS[k]*(k=='-'?o.len/3:1),material:k=='i'?mIce:mBlock,shape:new CANNON.Box(sh),collisionFilterGroup:1,collisionFilterMask:7,linearDamping:.05,angularDamping:.12});
@@ -446,6 +468,9 @@ function pick(px,py){nd.set(px/innerWidth*2-1,1-py/innerHeight*2);rc.setFromCame
  if(o.z>4.5)o.z=4.5;aim.set(Math.max(-7,Math.min(7,o.x)),Math.max(FLOOR,Math.min(8,o.y)),o.z)}
 function showAim(on){const t=solve();dots.forEach((m,i)=>{const s=(i+2)/17*t;m.visible=on;m.position.set(GUN.x+vel.x*s,GUN.y+vel.y*s-.5*GRAV*s*s,GUN.z+vel.z*s)});ret.visible=on;ret.position.copy(aim)}
 let ptr=null,lastFire=0;
+/* the word under the aim, seen through any glass in front of it */
+function aimed(){rc.set(cam.position,nd3.copy(aim).sub(cam.position).normalize());for(const h of rc.intersectObjects(items.map(e=>e.m),true)){const e=items.find(q=>q.m==h.object||q.m==h.object.parent);if(e&&e.k!='g')return e.k=='T'?e:null}return null}
+const nd3=new T3.Vector3();
 cv.addEventListener('pointerdown',e=>{wake();if(mode!='play'||G.over)return;ptr={id:e.pointerId,x:e.clientX,y:e.clientY,drag:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}pick(e.clientX,e.clientY);showAim(true)});
 cv.addEventListener('pointermove',e=>{if(!ptr||e.pointerId!=ptr.id){if(mode=='play'&&e.pointerType=='mouse'&&!ptr&&!G.over){pick(e.clientX,e.clientY);showAim(true)}return}
  if(!ptr.drag&&Math.hypot(e.clientX-ptr.x,e.clientY-ptr.y)>10)ptr.drag=1;
@@ -454,42 +479,46 @@ cv.addEventListener('pointerup',e=>{if(!ptr||e.pointerId!=ptr.id)return;ptr=null
 cv.addEventListener('pointercancel',()=>{ptr=null;showAim(false)});
 addEventListener('keydown',e=>{if(mode!='play'||G.over||e.target.tagName=='BUTTON')return;const d={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.2],ArrowDown:[0,-.2]}[e.key];if(d){aim.x+=d[0];aim.y+=d[1];aim.z=.5;showAim(true);e.preventDefault()}else if(e.key==' '){wake();e.preventDefault();showAim(false);fire()}});
 let recoil=0;
-function fire(){if(mode!='play'||G.over||G.left<=0||G.wait>0||performance.now()-lastFire<350)return;lastFire=performance.now();solve();G.left--;hudBalls();S.hinted=1;$('hint').hidden=true;
+function fire(){if(mode!='play'||G.over||G.left<=0||G.wait>0||performance.now()-lastFire<350)return;lastFire=performance.now();solve();const to=aimed();G.left--;hudBalls();S.hinted=1;$('hint').hidden=true;
  for(const e of items)e.b.wakeUp();
  const c=PAINT[G.left%3],m=new T3.Mesh(geo.ball,mat({color:c,roughness:.12,envMapIntensity:1.2}));m.castShadow=true;sc.add(m);
  const b=new CANNON.Body({mass:2.6,material:mBall,shape:new CANNON.Sphere(.33),collisionFilterGroup:2,collisionFilterMask:1,linearDamping:0,angularDamping:.3});
  b.position.set(GUN.x,GUN.y,GUN.z);b.velocity.set(vel.x,vel.y,vel.z);world.addBody(b);
- const o={b,m,c,age:0,pv:b.velocity.clone(),q:G.q[0],used:0,wet:0};balls.push(o);
+ const o={b,m,c,age:0,pv:b.velocity.clone(),q:G.q[0],used:0,wet:0,to};balls.push(o);
  b.addEventListener('collide',ev=>{if(ev.body.ud&&!ev.body.ud.dead)events.push([o,ev.body.ud])});
  const n=vel.clone().normalize();burst(GUN.x+n.x*1.3,GUN.y+n.y*1.3,GUN.z+n.z*1.3,['#ffffff',c],10,2.2,.8);recoil=1;noise(.3,320,.9);blip(150,45,.22,.35)}
 function shatter(e,cs,n=16){const p=e.b.position;burst(p.x,p.y,p.z,cs,n,4.6,1);drop(e);sc.remove(e.m)}
 function boom(e){if(e.dead)return;const p=e.b.position.clone();shatter(e,PAINT,46);noise(.7,240,1.1);noise(.5,1800,.3,'bandpass');shake=.35;
  for(const q of[...items]){const d=q.b.position.vsub(p),r=d.norm();if(r<2.7){q.b.wakeUp();if(q.k=='g')shatter(q,['#e2fdff','#a8eef7'],8);else if(q.k=='B')setTimeout(()=>boom(q),120);else{const f=(1-r/2.9)*8*Math.sqrt(q.b.mass);d.normalize();q.b.applyImpulse(V(d.x*f,d.y*f+f*.55,d.z*f*.4),q.b.position)}}}}
 function handle(){const ev=events;events=[];for(const[o,e]of ev){if(e.dead)continue;
-  if(e.k=='g'){shatter(e,['#e2fdff','#a8eef7','#ffffff'],14);noise(.28,4200,.4,'highpass');o.b.velocity.set(o.pv.x*.62,o.pv.y*.62,o.pv.z*.62);continue}
+  if(e.k=='g'){shatter(e,['#e2fdff','#a8eef7','#ffffff'],14);noise(.28,4200,.4,'highpass');o.glass=1;
+   /* carry on to the word that was aimed at, so broken glass never turns a right answer into a wrong one */
+   if(o.to&&!o.to.dead){const d=o.to.b.position.vsub(o.b.position),l=d.norm();d.normalize();o.b.velocity.set(d.x*14,d.y*14+GRAV*l/28,d.z*14)}else o.b.velocity.set(o.pv.x*.62,o.pv.y*.62,o.pv.z*.62);continue}
   if(e.k=='B'){boom(e);continue}
   if(!o.splat){o.splat=1;const p=o.b.position;burst(p.x,p.y,p.z,[o.c,'#ffffff'],14,3.6,.9);noise(.22,900,.45)}
-  if(e.k=='T'&&!o.used){o.used=1;judge(e,o.q)}}}
+  if(e.k=='T'&&!o.used){o.used=1;if(!o.glass||e==o.to||e.it===G.q[0])judge(e,o.q)}}}
 
 /* ---------- difficulty ----------
    time: multiplies TIME, balls: spare balls, help: when the clue appears (share of time left), pts: score */
-const LEVELS={practice:{n:['Practice','تدريب'],time:1,balls:8,help:.5,pts:0,d:['No timer','بلا وقت']},easy:{n:['Easy','سهل'],time:1.5,balls:6,help:.5,pts:1,d:['More time and help','وقت أطول ومساعدة']},hard:{n:['Hard','صعب'],time:1,balls:3,help:0,pts:2,d:['Less time, no help, double points','وقت أقل بلا مساعدة ونقاط مضاعفة']}};
-const LVL=()=>LEVELS[S.lvl]||LEVELS.easy,canMean=n=>(n>2&&n<7)||n>11;
+const LEVELS={practice:{n:['Practice','تدريب'],time:1,balls:8,help:.5,pts:0,d:['No timer, and mistakes are fine','بلا وقت، ولا بأس بالخطأ']},easy:{n:['Easy','سهل'],time:1.5,balls:6,help:.5,pts:1,d:['More time and help','وقت أطول ومساعدة']},hard:{n:['Hard','صعب'],time:1,balls:3,help:0,pts:2,d:['Less time, no help, double points','وقت أقل بلا مساعدة ونقاط مضاعفة']}};
+const LVL=()=>LEVELS[S.lvl]||LEVELS.easy,canMean=n=>(n>2&&n<7)||(n>11&&n<15);
 /* ---------- rules: clock, lanterns, score ---------- */
-const TIME=[20,18,16,20,18,16,16,20,20,20,16,14,20,18,16],LAMPS=3;
+const TIME=[20,18,16,20,18,16,16,20,20,20,16,14,20,18,16,16],LAMPS=3;
 {const p=[];for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,q=i%2?23.5:30;p.push((Math.cos(a)*q).toFixed(1)+' '+(Math.sin(a)*q).toFixed(1))}for(const i of['tb','tr'])$(i).setAttribute('d','M'+p.join('L')+'Z')}
-function judge(e,aimed){if(G.over)return;const it=e.it,cur=G.q[0],ok=it===cur||(!G.ear&&it[3]=='bad'&&G.q.includes(it)),p=e.b.position;if(!ok&&aimed!==cur)return;
- if(ok){S.words[it[0]]=1;save();G.q=G.q.filter(x=>x!==it);G.combo=Math.min(5,G.combo+1);S.miss[it[0]]=Math.max(0,(S.miss[it[0]]||0)-1);const pt=(100+(G.free?0:Math.ceil(G.t)*10))*G.combo*(LVL().pts||1);G.score+=pt;popAt(p,'+'+num(pt)+(G.combo>1?'  ×'+num(G.combo):''));
+function judge(e,aimed){if(G.over)return;const it=e.it,cur=G.q[0],ok=it===cur,p=e.b.position;if(!ok&&aimed!==cur)return;
+ if(ok){S.words[id(it)]=1;counted();save();G.q=G.q.filter(x=>x!==it);G.combo=Math.min(5,G.combo+1);S.miss[id(it)]=Math.max(0,(S.miss[id(it)]||0)-1);const pt=(100+(G.free?0:Math.ceil(G.t)*10))*G.combo*(G.ear&&S.mute?1:LVL().pts||1);G.score+=pt;popAt(p,'+'+num(pt)+(G.combo>1?'  ×'+num(G.combo):''));
   if(it[3]=='bad'){shatter(e,['#e0245e','#7d1238','#f7b42c'],44);noise(.4,500,.7);shake=.25;toast(it,t('Smashed','تحطّم'))}
   else{burst(p.x,p.y,p.z,PAINT,30,4);drop(e);fly.push({m:e.m,l:0,x:p.x,y:p.y,z:p.z});blip(480+G.combo*70,960+G.combo*140,.28,.18);toast(it)}
   setTimeout(()=>say(it[2]),90);hud();
   if(!G.q.length){G.over=1;const g=G;setTimeout(()=>g===G&&mode=='play'&&win(),1500)}else next()}
- else{G.miss++;S.miss[cur[0]]=2;if(it[3]=='good')G.hurt++;e.m.material.color.set('#ff7fa5');setTimeout(()=>e.m.material.color.set('#fff'),700);G.wait=1.5;toast(it,it[3]=='good'?t('Good trait, protect it','خُلُق حسن، حافظ عليه'):t('Not this one','ليس هذا'),1);setTimeout(()=>say(it[2]),200);strike('lamp')}}
-function strike(){G.combo=0;G.lamps--;lampOut();blip(220,110,.35,.22);noise(.25,2600,.2,'bandpass');shake=.2;hud();if(G.lamps<=0)over(t('All the lanterns went out','انطفأت الفوانيس'))}
-function timeout(){const it=G.q.shift();G.q.push(it);G.miss++;S.miss[it[0]]=2;toast(it,t('Time is up','انتهى الوقت'),1);setTimeout(()=>say(it[2]),200);strike();if(!G.over)next()}
-function next(){G.t=G.T;G.sec=0;G.shown=!G.ear;G.wait=G.ear?1.25:0;G.late=0;G.fw=0;askNow()}
+ /* another bad trait: not the one asked for, but no harm done */
+ else if(it[3]=='bad'){G.wait=1.2;toast(it,t('Not yet, listen again','ليس الآن، اسمع مرة أخرى'))}
+ else{G.miss++;S.miss[id(cur)]=2;if(it[3]=='good')G.hurt++;e.m.material.color.set('#ff7fa5');setTimeout(()=>e.m.material.color.set('#fff'),700);G.wait=1.5;toast(it,it[3]=='good'?t('Good trait, protect it','خُلُق حسن، حافظ عليه'):t('Not this one','ليس هذا'),1);setTimeout(()=>say(it[2]),200);strike()}}
+function strike(){G.combo=0;if(!G.free){G.lamps--;lampOut()}blip(220,110,.35,.22);noise(.25,2600,.2,'bandpass');shake=.2;hud();if(G.lamps<=0)over(t('All the lanterns went out','انطفأت الفوانيس'))}
+function timeout(){const it=G.q.shift();G.q.push(it);G.miss++;S.miss[id(it)]=2;toast(it,t('Time is up','انتهى الوقت'),1);setTimeout(()=>say(it[2]),200);strike();if(!G.over)next()}
+function next(){G.t=G.T;G.sec=0;G.shown=!G.ear;G.wait=G.ear?1.25:0;G.fw=0;askNow()}
 /* listening stages: the word is spoken, its meaning appears only after half the time (or at once when sound is off) */
-function speakAsk(){const v=S.mute||!AC?'off':vbuf===1?'loading':vbuf?'ready':'off';if(v=='loading'&&G.late<6){G.late+=.25;G.wait=.25;return}if(v=='ready'){say(G.q[0][2]);wave()}else reveal()}
+function speakAsk(){const v=S.mute||!AC?'off':vbuf===1?'loading':vbuf?'ready':'off';if(v=='loading'&&G.late<1){/* a short wait for the voice, once a stage; after that the clue is shown */G.late+=.25;G.wait=.25;$('askB').textContent=t('Loading the voice…','يجري تحميل الصوت…');return}if(v=='ready'){askNow();say(G.q[0][2]);wave()}else reveal()}
 function reveal(){if(!G.shown){G.shown=1;askNow()}}
 function wave(){const w=$('rep');w.classList.remove('on');void w.offsetWidth;w.classList.add('on')}
 function clockTick(dt){if(mode!='play'||G.over)return;if(G.wait>0){G.wait-=dt;if(G.wait<=0&&G.ear)speakAsk();return}if(G.free){G.fw=(G.fw||0)+dt;if(!G.shown&&G.fw>6)reveal();return}if(!balls.some(o=>!o.used&&o.age<1.1))G.t-=dt;if(!G.shown&&G.t<G.T*LVL().help)reveal();const s=Math.ceil(G.t);if(s!=G.sec){G.sec=s;if(s<=5&&s>0)blip(s<=3?1180:880,s<=3?1100:820,.07,.16)}drawClock();if(G.t<=0)timeout()}
@@ -501,47 +530,62 @@ function popAt(p,s){pv3.set(p.x,p.y+.5,p.z).project(cam);const e=$('pop');e.text
 function askNow(){$('rep').hidden=!G.ear;$('askS').textContent=G.ear?(G.w==3?t('Listen, then smash it','اسمع ثم حطّم'):G.mean?'Listen, then hit its meaning':t('Listen, then hit it','اسمع ثم أصِب')):tr(WORLDS[G.w].ask);$('askB').textContent=G.shown?(G.mean?G.q[0][0]:clue(G.q[0])):t('What did you hear?','ماذا سمعت؟');drawClock()}
 function hud(){$('score').innerHTML=`${G.score?num(G.score):'&nbsp;'}<small>${G.free?t('Practice','تدريب'):G.combo>1?t('Streak ×','متتالية ×')+num(G.combo):''}</small>`}
 function hudBalls(){$('balls').innerHTML=[...Array(G.max)].map((_,i)=>`<i class="${i<G.left?'':'u'}"></i>`).join('');$('balls').setAttribute('aria-label',G.left+t(' balls left',' كرات متبقية'))}
-function build(n){const free=S.lvl=='practice';const lv=LV[n],w=n/3|0;const slots=lv.g.join('').split('T').length-1;
- /* new words first, then missed ones, then the rest */rank=x=>!S.words[x[0]]?0:S.miss[x[0]]?1:2,fresh=a=>shuf(a).sort((x,y)=>rank(x)-rank(y)),on=w==3?shuf(lv.p):fresh(lv.p).slice(0,slots);
- const q=shuf(fresh(w==3?on.filter(x=>x[3]=='bad'):on).slice(0,lv.ask)),ear=n<7||n>8,N=lv.ask+LVL().balls,T=Math.round(TIME[n]*LVL().time);
- G={n,w,q,ear,shown:!ear,wait:ear?.7:0,late:0,free:!!free,T,t:T,mean:!AR()&&S.mean&&canMean(n),sec:0,lamps:LAMPS,combo:0,score:0,miss:0,hurt:0,over:0,left:N,max:N};theme(w);newWorld();lampsReset();$('dim').className='';slow=1;layout(lv.g,0,shuf(on));if(lv.f)layout(lv.f,1.12,[],1)}
-function show(v){for(const i of['home','hud','card'])$(i).hidden=!(i==v||(v=='card'&&i=='hud'&&mode=='play'));$('card').className='view'}
+function build(n){const free=S.lvl=='practice';const lv=LV[n],w=worldOf(n);const slots=lv.g.join('').split('T').length-1;
+ /* new words first, then missed ones, then the rest */rank=x=>!S.words[id(x)]?0:S.miss[id(x)]?1:2,fresh=a=>shuf(a).sort((x,y)=>rank(x)-rank(y)),on=w==3?shuf(lv.p):fresh(lv.p).slice(0,slots);
+ const q=shuf(fresh(w==3?on.filter(x=>x[3]=='bad'):on).slice(0,lv.ask)),ear=w!=2||n==6,N=lv.ask+LVL().balls,T=Math.round(TIME[n]*LVL().time);
+ G={n,w,q,ear,shown:!ear,wait:ear?.7:0,late:0,free:!!free,T,t:T,mean:!AR()&&S.mean&&canMean(n),sec:0,lamps:LAMPS,combo:0,score:0,miss:0,hurt:0,got:[],over:0,left:N,max:N};theme(w);newWorld();lampsReset();$('dim').className='';slow=1;layout(lv.g,0,shuf(on));if(lv.f)layout(lv.f,1.12,[],1)}
+function show(v){if(v!='home'&&!deep&&onSite){deep=1;history.pushState({fanoos:1},'')}for(const i of['home','hud','card'])$(i).hidden=!(i==v||(v=='card'&&i=='hud'&&mode=='play'));$('card').className='view'}
 function play(n){mode='play';view={v:'play',n};build(n);show('hud');askNow();hudBalls();hud();$('toast').style.opacity=0;$('pop').className='';$('hint').hidden=!!S.hinted;$('ask').hidden=false;$('balls').hidden=false;
- const d=new Date(),k=[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');if(!S.days.includes(k))S.days.push(k);save()}
-const chips=(p,seen)=>`<div class="chips${p.some(x=>clue(x).length>15)&&p.length<10?' wide':''}">${p.map((x,i)=>`<button data-say="${i}" class="tile ${x[3]||''}"${seen&&!S.words[x[0]]?' style="opacity:.45"':''}><span class="ar">${x[0]}</span>${clue(x)}</button>`).join('')}</div>`;
+ const d=new Date(),k=[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');if(!S.days.includes(k))S.days.push(k);counted();save();document.activeElement?.blur()}
+const chips=(p,seen)=>`<div class="chips${p.some(x=>clue(x).length>15)&&p.length<10?' wide':''}">${p.map((x,i)=>`<button data-say="${i}" class="tile ${x[3]||''}"${seen&&!S.words[id(x)]?' style="opacity:.45"':''}><span class="ar">${x[0]}</span>${clue(x)}</button>`).join('')}</div>`;
 let view={v:'home'};
 function card(h,p,cls=''){$('cardIn').innerHTML=h;$('cardIn').scrollTop=0;show('card');$('card').className='view '+cls;$('cardIn').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{wake();say(p[b.dataset.say][2])})}
 const seg=(k,o)=>`<div class="seg" data-k="${k}">${o.map(x=>`<button data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
 function wireSeg(f){const g=$('cardIn').querySelectorAll('.seg'),up=()=>{g.forEach(e=>e.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((S[e.dataset.k]||'')==b.dataset.v))));f()};g.forEach(e=>e.querySelectorAll('button').forEach(b=>b.onclick=()=>{S[e.dataset.k]=b.dataset.v;save();up()}));up()}
-function lesson(n){view={v:'lesson',n};const lv=LV[n],w=n/3|0;mode='lesson';build(n);
- card(`<h2>${tr(lv.t)}</h2><p class="lead">${w==3?t('Smash the red, protect the green','حطّم الأحمر واحفظ الأخضر'):t('Tap to hear each one','اضغط لتسمع النطق')}</p>${chips(lv.p)}${seg("lvl",Object.keys(LEVELS).map(k=>[k,tr(LEVELS[k].n)]))}<p class="lead" id="lvd"></p>${canMean(n)&&!AR()?seg("mean",[["",`Hit the Arabic`],["1",`Hit the meaning`]]):""}<button class="big tile" id="go">${t('Start','ابدأ')}</button><div class="row"><button class="sub tile" id="mp">${t('Back','رجوع')}</button></div>`,lv.p);
- $('go').onclick=()=>{wake();play(n)};wireSeg(()=>{$('lvd').textContent=tr(LVL().d)});$('mp').onclick=home}
-function pickLevel(w){card(`<h2>${tr(WORLDS[w].n)}</h2>${[0,1,2].map(j=>{const n=w*3+j,s=S.stars[n]||0;return`<button class="lvb tile" data-n="${n}" ${open(n)?'':'disabled'}><i>${num(j+1)}</i><span>${tr(LV[n].t)}</span><span>${[0,1,2].map(k=>star(k<s,18)).join('')}</span></button>`}).join('')}<div class="row"><button class="sub tile" id="mp">${t('Back','رجوع')}</button></div>`,[]);$('mp').onclick=home;$('cardIn').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>lesson(+b.dataset.n))}
-function earn(id){if(S.badges[id])return;S.badges[id]=1;return BADGES.find(b=>b[0]==id)}
+function lesson(n){view={v:'lesson',n};const lv=LV[n],w=worldOf(n);mode='lesson';build(n);
+ card(`<h2>${tr(lv.t)}</h2><p class="lead">${w==3?t('Smash the bad trait you hear. Protect the good ones.','حطّم الخُلُق السيّئ الذي تسمعه، واحفظ الخُلُق الحسن.'):t('Tap to hear each one','اضغط لتسمع النطق')}</p>${chips(lv.p)}${seg("lvl",Object.keys(LEVELS).map(k=>[k,tr(LEVELS[k].n)]))}<p class="lead" id="lvd"></p>${canMean(n)&&!AR()?seg("mean",[["",`Hit the Arabic`],["1",`Hit the meaning`]]):""}<button class="big tile" id="go">${t('Start','ابدأ')}</button><div class="row"><button class="sub tile" id="mp">${t('Back','رجوع')}</button></div>`,lv.p);
+ $('go').onclick=()=>{wake();play(n)};wireSeg(()=>{$('lvd').textContent=S.lvl=='hard'&&S.mute&&w!=2?t('Turn the sound on for double points','شغّل الصوت لتنال نقاطًا مضاعفة'):tr(LVL().d)});$('mp').onclick=home}
+function pickLevel(w){card(`<h2>${tr(WORLDS[w].n)}</h2>${STAGES[w].map((n,j)=>{const s=S.stars[n]||0;return`<button class="lvb tile" data-n="${n}" ${open(n)?'':'disabled'}><i>${num(j+1)}</i><span>${tr(LV[n].t)}<small>${t(`${found(n)} of ${LV[n].p.length} found`,`وجدت ${num(found(n))} من ${num(LV[n].p.length)}`)}</small></span><span>${[0,1,2].map(k=>star(k<s,18)).join('')}${S.hard[n]?`<small class="hd">${tr(LEVELS.hard.n)}</small>`:''}</span></button>`}).join('')}<div class="row"><button class="sub tile" id="mp">${t('Back','رجوع')}</button></div>`,[]);$('mp').onclick=home;$('cardIn').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>lesson(+b.dataset.n))}
+function earn(k){if(S.badges[k])return;S.badges[k]=1;return BADGES.find(b=>b[0]==k)}
+/* badges with a count are given as soon as the count is reached, and shown on the next card */
+function counted(){for(const b of BADGES)if(b[4]&&b[4]()[0]>=b[4]()[1])G.got.push(earn(b[0]))}
+const gotTiles=g=>g.filter(Boolean).map(b=>`<div class="got tile">${medal}<div>${AR()?'':`<b>${b[2]}</b> `}<span class="ar">${b[1]}</span><br>${t('New badge','وسام جديد')}</div></div>`).join('');
 const medal=`<svg width="52" height="52" viewBox="-26 -26 52 52"><path d="M0-25 7-18H18V-7L25 0 18 7V18H7L0 25-7 18H-18V7L-25 0-18-7V-18H-7Z" fill="#f7b42c"/><circle r="13" fill="#073f47"/><path d="M0-9 2.6-6.3H6.3V-2.6L9 0 6.3 2.6V6.3H2.6L0 9-2.6 6.3H-6.3V2.6L-9 0-6.3-2.6V-6.3H-2.6Z" fill="#fff"/></svg>`;
-function win(){const n=G.n,lv=LV[n],again=S.stars[n],st=G.lamps,got=[],nx=SEQ[SEQ.indexOf(n)+1];
+function win(){const n=G.n,lv=LV[n],again=S.stars[n],st=G.lamps,got=G.got,nx=after(n);
+ if(G.w==3&&!G.hurt)for(const x of lv.p)if(x[3]=='good')S.words[id(x)]=1;
  blip(660,1320,.35,.15);for(let i=0;i<4;i++)setTimeout(()=>burst(-2.4+i*1.6,4,1,PAINT,30,5),i*140);
- if(G.free){card(`<h2>${t('Good practice','تدريب جيّد')}</h2><p class="lead">${t('Now race the clock to earn stars.','والآن سابق الوقت لتجمع النجوم.')}</p><button class="big tile" id="rp">${t('Play with the timer','العب مع الوقت')}</button><div class="row"><button class="sub tile" id="mp">${t('Home','الرئيسية')}</button></div>`,[]);$('rp').onclick=()=>{S.lvl='easy';play(n)};$('mp').onclick=home;return}
+ if(G.free){S.pass[n]=1;counted();save();view={v:'home'};card(`<h2>${t('Good practice','تدريب جيّد')}</h2><p class="lead">${t('Now race the clock to earn stars.','والآن سابق الوقت لتجمع النجوم.')}</p>${gotTiles(got)}${more(n)}<button class="big tile" id="rp" style="margin-top:14px">${t('Play with the timer','العب مع الوقت')}</button><div class="row">${nx!=null?`<button class="sub tile" id="nx">${t('Next stage','المرحلة التالية')}</button>`:''}<button class="sub tile" id="mp">${t('Home','الرئيسية')}</button></div>`,[]);$('rp').onclick=()=>{S.lvl='easy';play(n)};if(nx!=null)$('nx').onclick=()=>lesson(nx);$('mp').onclick=home;return}
  const bonus=G.lamps*100+G.left*20;G.score+=bonus;hud();const rec=G.score>(S.best[n]||0);if(rec)S.best[n]=G.score;
- S.stars[n]=Math.max(again||0,st);
- if(st==3)got.push(earn('itqan'));if(S.lost[n]){got.push(earn('sabr'));delete S.lost[n]}if(G.left>=4)got.push(earn('israf'));if(G.w==3&&!G.hurt)got.push(earn('amana'));if(again)got.push(earn('muraja'));
- for(const b of BADGES)if(b[4]&&b[4]()[0]>=b[4]()[1])got.push(earn(b[0]));save();view={v:'home'};
+ S.stars[n]=Math.max(again||0,st);if(S.lvl=='hard')S.hard[n]=1;const end=allWon()&&(!S.fin||nx==null);
+ if(st==3)got.push(earn('itqan'));if(S.lost[n]){got.push(earn('sabr'));delete S.lost[n]}if(G.left>=(S.lvl=='hard'?2:4))got.push(earn('israf'));if(G.w==3&&!G.hurt)got.push(earn('amana'));if(again)got.push(earn('muraja'));
+ counted();save();view={v:'home'};
  card(`<div class="stars">${[0,1,2].map(i=>star(i<st,i==1?62:48)).join('')}</div><h2>${st==3?t('Ma sha Allah!','ما شاء الله!'):t('Alhamdulillah!','الحمد لله!')}</h2>
  <div class="figs"><div><b>${G.score?num(G.score):t('0','صفر')}</b><span>${rec?t('New best score','رقم قياسي جديد'):t('Score','النقاط')}</span></div></div>
- ${got.filter(Boolean).slice(0,1).map(b=>`<div class="got tile">${medal}<div>${AR()?'':`<b>${b[2]}</b> `}<span class="ar">${b[1]}</span><br>${t('New badge','وسام جديد')}</div></div>`).join('')}
+ ${gotTiles(G.got)}${more(n)}
  <div class="aya tile"><p class="q">${lv.q[0]}</p>${AR()?'':`<p>${lv.q[1]}</p>`}<small>${AR()?lv.q[3]:lv.q[2]}</small></div>
- ${nx!=null?`<button class="big tile" id="nx">${t('Next stage','المرحلة التالية')}</button>`:''}<div class="row"><button class="sub tile" id="rp">${t('Play again','العب ثانية')}</button>${shareBtn()}<button class="sub tile" id="mp">${t('Home','الرئيسية')}</button></div>`,[]);
- wireShare();if(nx!=null)$('nx').onclick=()=>lesson(nx);$('rp').onclick=()=>play(n);$('mp').onclick=home}
+ ${end?`<button class="big tile" id="fin">${t('See how far you came','انظر ماذا أنجزت')}</button>`:`<button class="big tile" id="nx">${t('Next stage','المرحلة التالية')}</button>`}<div class="row"><button class="sub tile" id="rp">${t('Play again','العب ثانية')}</button>${shareBtn()}<button class="sub tile" id="mp">${t('Home','الرئيسية')}</button></div>`,[]);
+ wireShare();if(end)$('fin').onclick=finish;else $('nx').onclick=()=>lesson(nx);$('rp').onclick=()=>play(n);$('mp').onclick=home}
+/* the stage to offer after n: the one that follows, or at the end of the road whatever is still open */
+const after=n=>{const x=SEQ[SEQ.indexOf(n)+1];return x!=null?x:SEQ.find(i=>i!=n&&!S.stars[i])};
+/* how many of a stage's words are found, with a nudge until all are */
+const more=n=>{const f=found(n),a=LV[n].p.length;return`<p class="lead" style="margin:12px 0 0">${f<a?t(`${f} of ${a} words found. Play again to meet the rest.`,`وجدت ${num(f)} من ${num(a)}. العب مرة أخرى لتجد الباقي.`):t(`All ${a} words found!`,`وجدت الكلمات كلها!`)}</p>`};
+/* the end of the road */
+function finish(){S.fin=1;save();const ps=SEQ.flatMap(n=>LV[n].p),f=ps.filter(x=>S.words[id(x)]).length,st=SEQ.reduce((a,n)=>a+S.stars[n],0),fig=(a,b,c)=>`<div><b>${num(a)}/${num(b)}</b><span>${c}</span></div>`;
+ card(`<div class="stars">${[48,62,48].map(z=>star(1,z)).join('')}</div><h2>${t('Alhamdulillah! You finished every stage','الحمد لله! أتممت جميع المراحل')}</h2><div class="figs" style="display:flex;justify-content:space-around">${fig(f,ps.length,t('Words','الكلمات'))}${fig(st,SEQ.length*3,t('Stars','النجوم'))}${fig(Object.keys(S.badges).length,BADGES.length,t('Badges','الأوسمة'))}</div><p class="lead">${f<ps.length?t('Some words are still waiting for you.','ما زالت كلمات تنتظرك.'):t('Now try every stage in Hard.','جرّب الآن كل المراحل في الصعب.')}</p><button class="big tile" id="nx">${t('Keep playing','تابع اللعب')}</button><div class="row"><button class="sub tile" id="mp">${t('Home','الرئيسية')}</button></div>`,[]);
+ $('nx').onclick=()=>lesson(nextLv());$('mp').onclick=home}
 /* game over: slow motion, tower falls, light drains, then the verdict */
 let slow=1;
 function over(why){G.over=1;const g=G,n=G.n,q=[...G.q];S.lost[n]=1;const rec=!G.free&&G.score>(S.best[n]||0);if(rec)S.best[n]=G.score;save();slow=.35;$('dim').className='on';while(lamps.some(l=>l.on))lampOut();
  for(const e of items){e.b.wakeUp();const m=e.b.mass;e.b.applyImpulse(V((Math.random()-.5)*5*m,Math.random()*4.5*m,(Math.random()*3+.5)*m),e.b.position)}
  noise(1.1,180,1.3);blip(330,55,1.1,.3);shake=.5;$('hint').hidden=true;
  setTimeout(()=>{if(g!==G||mode!='play')return;slow=1;$('ask').hidden=true;$('balls').hidden=true;
-  card(`<h2>${t('Game over','انتهت اللعبة')}</h2><p class="lead">${why}</p><div class="figs"><div><b>${G.score?num(G.score):t('0','صفر')}</b><span>${rec?t('New best score','رقم قياسي جديد'):t('Score','النقاط')}</span></div></div>${chips(q)}<button class="big tile" id="rp">${t('Play again','العب ثانية')}</button><div class="row"><button class="sub tile" id="ls">${t('Study','راجع')}</button>${shareBtn()}<button class="sub tile" id="mp">${t('Home','الرئيسية')}</button></div>`,q,'over');
+  card(`<h2>${t('Game over','انتهت اللعبة')}</h2><p class="lead">${why}</p><div class="figs"><div><b>${G.score?num(G.score):t('0','صفر')}</b><span>${rec?t('New best score','رقم قياسي جديد'):t('Score','النقاط')}</span></div></div>${gotTiles(G.got)}${chips(q)}<button class="big tile" id="rp">${t('Play again','العب ثانية')}</button><div class="row"><button class="sub tile" id="ls">${t('Study','راجع')}</button>${shareBtn()}<button class="sub tile" id="mp">${t('Home','الرئيسية')}</button></div>`,q,'over');
   wireShare();$('rp').onclick=()=>play(n);$('ls').onclick=()=>lesson(n);$('mp').onclick=home},1700)}
-const open=n=>n%3==0||S.stars[n-1];
-function nextLv(){for(const i of SEQ)if(!S.stars[i])return i;return 0}
+/* a stage opens when the one before it is won, with or without the timer */
+const open=n=>{const a=STAGES[worldOf(n)],b=a[a.indexOf(n)-1];return b==null||!!(S.stars[b]||S.pass[b]||S.stars[n])};
+const found=n=>LV[n].p.filter(x=>S.words[id(x)]).length,allWon=()=>SEQ.every(n=>S.stars[n]);
+/* what Play opens: the next new stage, then one won only in practice, then one with words to find, then the fewest stars */
+const nextLv=()=>SEQ.find(n=>!S.stars[n]&&!S.pass[n])??SEQ.find(n=>!S.stars[n])??SEQ.find(n=>found(n)<LV[n].p.length)??[...SEQ].sort((a,b)=>S.stars[a]-S.stars[b])[0];
 /* cover art: a night city seen through one great arch */
 function cover(){const c=$('art'),d=Math.min(1.5,devicePixelRatio||1),w=c.width=innerWidth*d|0,h=c.height=innerHeight*d|0,g=c.getContext('2d'),aw=Math.min(w*.86,h*.62),x=(w-aw)/2,top=h*.035,u=aw/100;
  const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#052f38');q.addColorStop(1,'#031d24');g.fillStyle=q;g.fillRect(0,0,w,h);
@@ -551,8 +595,11 @@ function cover(){const c=$('art'),d=Math.min(1.5,devicePixelRatio||1),w=c.width=
  g.save();arch(g,x-u*5,aw+u*10,top-u*5,h);g.clip();for(let y=h;y>top+aw*.62;y-=u*5.6)for(const X of[x-u*2.5,x+aw+u*2.5]){g.fillStyle='#1a8f8c';star8(g,X,y,u*1.9);g.fill();g.fillStyle='#f7b42c';star8(g,X,y,u*.8);g.fill()}g.restore();
  arch(g,x,aw,top,h);g.lineWidth=u*.8;g.strokeStyle='#f0b344';g.stroke();g.save();g.clip();const H=h*.74;g.translate(x,top);scene(g,aw,H,2);g.restore()}
 addEventListener('resize',()=>mode=='home'&&cover());
-function home(){view={v:'home'};mode='home';$('dim').className='';show('home');const nl=nextLv();
- cover();$('gates').innerHTML=ORDER.map(i=>[WORLDS[i],i]).map(([w,i])=>`<button class="gate" data-w="${i}"><canvas aria-hidden="true"></canvas>${tr(w.n)}<span class="pips">${[0,1,2].map(j=>`<i class="${S.stars[i*3+j]?'on':''}"></i>`).join('')}</span></button>`).join('');
+/* on the website the browser's Back button returns to the home screen first (the Android app does this itself) */
+let deep=0;
+addEventListener('popstate',()=>{if(deep){deep=0;home()}});
+function home(){if(deep){deep=0;history.back()}view={v:'home'};mode='home';$('dim').className='';show('home');const nl=nextLv();
+ cover();$('gates').innerHTML=ORDER.map(i=>[WORLDS[i],i]).map(([w,i])=>`<button class="gate" data-w="${i}"><canvas aria-hidden="true"></canvas>${tr(w.n)}<span class="pips">${STAGES[i].map(n=>`<i class="${S.stars[n]?'on':''}"></i>`).join('')}</span></button>`).join('');
  $('gates').querySelectorAll('canvas').forEach((c,i)=>gate(c,ORDER[i]));$('gates').querySelectorAll('button').forEach(b=>b.onclick=()=>pickLevel(+b.dataset.w));snd()}
 const snd=()=>$('bSnd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z${S.mute?'M17 9l5 6m0-6l-5 6':'M17 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14'}"/></svg>${S.mute?t('Sound off','الصوت مغلق'):t('Sound on','الصوت يعمل')}`;
 /* share a score: the phone's share sheet on our site, WhatsApp elsewhere */
@@ -567,19 +614,21 @@ if(onSite&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')
 /* language: English or Arabic, right to left */
 function applyLang(){const d=document.documentElement;d.lang=t('en','ar');d.dir=t('ltr','rtl');$('ttl').textContent=t('Fanoos','فانوس');$('lang').textContent=t('العربية','English');$('lang').lang=t('ar','en');$('tag').textContent=t('Hear it, find it, hit it','اسمع، وابحث، وأصِب');$('cont').textContent=t('Play','العب');$('lInst').textContent=t('Install','تثبيت');$('lBook').textContent=t('Words','الكلمات');$('lBadge').textContent=t('Badges','الأوسمة');$('hint').textContent=t('Listen, then tap the right block','اسمع ثم اضغط على المكعّب الصحيح');$('bHome').ariaLabel=t('Home','الرئيسية');$('rep').ariaLabel=t('Hear it again','اسمع مرة أخرى');$('bRe').ariaLabel=t('Restart','إعادة')}
 $('rep').onclick=()=>{if(mode!='play'||G.over||G.wait>0)return;wake();if(S.mute||!AC||!vbuf||vbuf===1)reveal();else{say(G.q[0][2]);wave()}};
+/* a clicked button must not keep the space bar from the cannon */
+$('hud').addEventListener('click',e=>{if(e.detail)document.activeElement?.blur()});
 $('lang').onclick=()=>{S.lang=AR()?'en':'ar';save();applyLang();home()};
 $('cont').onclick=()=>lesson(nextLv());
 $('bSnd').onclick=()=>{S.mute=S.mute?0:1;save();snd()};
 $('bHome').onclick=home;$('bRe').onclick=()=>play(G.n);
 $('bBook').onclick=()=>{const all=LV.flatMap(l=>l.p),k=new Set(),p=all.filter(x=>!k.has(x[0]+x[1])&&k.add(x[0]+x[1]));card(`<h2>${t('Word book','دفتر الكلمات')}</h2><p class="lead">${t('Words you have found are bright. Tap to hear them.','الكلمات التي وجدتها واضحة. اضغط لتسمعها.')}</p>${chips(p,1)}<button class="big tile" id="mp">${t('Back','رجوع')}</button>`,p);$('mp').onclick=home};
-$('bBadge').onclick=()=>{card(`<h2>${t('Badges','الأوسمة')}</h2><p class="lead">${t('Each badge is a value to live by.','كل وسام قيمة نعيش بها.')}</p>${BADGES.map(b=>`<div class="bd ${S.badges[b[0]]?'':'off'}">${medal}<div><b>${AR()?'':b[2]+' '}<span class="ar">${b[1]}</span></b><p>${tr(b[3])}${b[4]&&!S.badges[b[0]]?` (${num(Math.min(...b[4]()))}/${num(b[4]()[1])})`:''}</p></div></div>`).join('')}<button class="big tile" id="mp" style="margin-top:12px">${t('Back','رجوع')}</button>`,[]);$('mp').onclick=home};
+$('bBadge').onclick=()=>{counted();save();card(`<h2>${t('Badges','الأوسمة')}</h2><p class="lead">${t('Each badge is a value to live by.','كل وسام قيمة نعيش بها.')}</p>${BADGES.map(b=>`<div class="bd ${S.badges[b[0]]?'':'off'}">${medal}<div><b>${AR()?'':b[2]+' '}<span class="ar">${b[1]}</span></b><p>${tr(b[3])}${b[4]&&!S.badges[b[0]]?` (${num(Math.min(...b[4]()))}/${num(b[4]()[1])})`:''}</p></div></div>`).join('')}<button class="big tile" id="mp" style="margin-top:12px">${t('Back','رجوع')}</button>`,[]);$('mp').onclick=home};
 
 /* ---------- loop ---------- */
 let last=0,acc=0,clock=0;
 function step(dt){for(const o of balls)o.pv.copy(o.b.velocity);world.step(dt);handle();
  for(const o of[...balls]){o.age+=dt;const p=o.b.position;if(!o.wet&&p.y<WATER+.15){o.wet=1;plop(p.x,p.z,1);o.b.linearDamping=.6}if(o.age>3.2||p.y<-6||Math.abs(p.z)>14){world.remove(o.b);sc.remove(o.m);balls=balls.filter(q=>q!=o);if(p.y>-6&&p.z>-7)burst(p.x,p.y,p.z,[o.c],8,2,.8)}}
  for(const e of items){const y=e.b.position.y;if(!e.wet&&y<WATER+.4){e.wet=1;plop(e.b.position.x,e.b.position.z)}}
- clockTick(dt);if(mode=='play'&&!G.over&&G.left<=0&&!balls.length)over(t('No balls left','نفدت الكرات'))}
+ clockTick(dt);if(mode=='play'&&!G.over&&G.left<=0&&!balls.length)if(G.free){G.left=G.max;hudBalls()}else over(t('No balls left','نفدت الكرات'))}
 function frame(dt){dt*=slow;clock+=dt;acc=Math.min(acc+dt,.05);while(acc>=1/60){step(1/60);acc-=1/60}
  for(const e of items)sync(e);for(const o of balls){o.m.position.copy(o.b.position);o.m.quaternion.copy(o.b.quaternion)}
  for(let i=0;i<NP;i++){const p=P[i];if(p.l<=0)continue;p.l-=dt*1.1;p.vy-=11*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.y<WATER)p.l=0;const s=Math.max(0,p.s*Math.min(1,p.l*2));mx.makeScale(s,s,s);mx.setPosition(p.x,p.y,p.z);pm.setMatrixAt(i,mx)}pm.instanceMatrix.needsUpdate=true;
