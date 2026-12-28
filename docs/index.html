@@ -539,7 +539,9 @@ function handle(){const ev=events;events=[];for(const[o,e]of ev){if(e.dead)conti
    if(o.to&&!o.to.dead){const d=o.to.b.position.vsub(o.b.position),l=d.norm();d.normalize();o.b.velocity.set(d.x*14,d.y*14+GRAV*l/28,d.z*14)}else o.b.velocity.set(o.pv.x*.62,o.pv.y*.62,o.pv.z*.62);continue}
   if(e.k=='B'){boom(e);continue}
   if(!o.splat){o.splat=1;const p=o.b.position;burst(p.x,p.y,p.z,[o.c,'#ffffff'],14,3.6,.9);noise(.22,900,.45)}
-  if(e.k=='T'&&!o.used){o.used=1;if(!o.glass||e==o.to||e.it===G.q[0])judge(e,o.q,o)}}}
+  if(e.k=='T'&&!o.used){o.used=1;
+   /* a clear tap on the right word counts, even when the ball brushes the word beside it first */
+   const w=o.to&&!o.to.dead&&o.to.it===o.q&&o.to.b.position.distanceTo(o.b.position)<2.2?o.to:e;if(!o.glass||w==o.to||w.it===G.q[0])judge(w,o.q,o)}}}
 
 /* ---------- difficulty ----------
    time: multiplies TIME, balls: spare balls, help: when the clue appears (share of time left), pts: score */
