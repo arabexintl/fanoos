@@ -1,6 +1,6 @@
 {
-  "name": "Fanoos: Learn Arabic by Play",
-  "short_name": "Fanoos",
+  "name": "Fānoos: Learn Arabic by Play",
+  "short_name": "Fānoos",
   "description": "A free game for learning Arabic letters, words, numbers and good character.",
   "id": "/fanoos/", "start_url": "./", "scope": "./",
   "display": "standalone", "orientation": "portrait",

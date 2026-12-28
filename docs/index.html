@@ -2,12 +2,12 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<title>Fanoos</title>
+<title>Fānoos</title>
 <meta name="description" content="A free game for learning Arabic letters, words, numbers and good character, in English and Arabic.">
 <link rel="canonical" href="https://arabexinternational.com/fanoos/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#031d24">
-<meta property="og:title" content="Fanoos: Learn Arabic by Play"><meta property="og:description" content="Aim, hit and hear Arabic letters, words, numbers and good character."><meta property="og:image" content="https://arabexinternational.com/fanoos/share.png"><meta property="og:url" content="https://arabexinternational.com/fanoos/">
+<meta property="og:title" content="Fānoos: Learn Arabic by Play"><meta property="og:description" content="Aim, hit and hear Arabic letters, words, numbers and good character."><meta property="og:image" content="https://arabexinternational.com/fanoos/share.png"><meta property="og:url" content="https://arabexinternational.com/fanoos/">
 <meta name="claude:search" content="A simple timed 3D aiming game, in English or fully in Arabic, for learning Arabic letters, words, numbers and Islamic character. The player hears an Arabic word, finds the block where it is written and hits it, then sees its meaning. Three hanging lanterns are the lives; when they go out it is game over. Five painted arch gates lead to nineteen stages, with a word book, value badges and a Quran verse after each stage.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="fonts-2.css">
@@ -78,7 +78,7 @@ a.sub{display:grid;place-items:center;color:inherit;text-decoration:none}
    <rect x="102" y="254" width="96" height="9" rx="4.5" fill="url(#m)"/><path d="M112 263h76c-6 16-22 20-32 24h-12c-10-4-26-8-32-24z" fill="url(#m)"/><circle cx="150" cy="292" r="6" fill="url(#m)"/><path d="M150 298l5 14-5 14-5-14z" fill="url(#m)"/>
   </svg>
   <button id="lang" class="tile"></button>
-  <h1 id="ttl">Fanoos</h1>
+  <h1 id="ttl">Fānoos</h1>
   <p id="ttl2" lang="ar" dir="rtl">فانوس</p>
   <p id="tag"></p>
   <button class="big tile" id="cont"></button>
@@ -370,7 +370,7 @@ function gate(c,k,h){const W=WORLDS[k],g=c.getContext('2d'),w=400,f=(x,ww,t,s)=>
 /* ---------- 3D stage ---------- */
 let R;try{R=new T3.WebGLRenderer({canvas:cv,antialias:true})}catch(e){
  /* no 3D graphics: say so instead of showing buttons that do nothing */
- for(const i of['lang','cont','menu'])$(i).hidden=true;$('tag').innerHTML='This browser cannot show 3D graphics. Please open Fanoos in an up-to-date Chrome, Safari or Firefox.<br><span lang="ar" dir="rtl">هذا المتصفح لا يعرض الرسوم ثلاثية الأبعاد. افتح فانوس في متصفح حديث.</span>';$('tag').style.margin='8px 0 40px';throw e}
+ for(const i of['lang','cont','menu'])$(i).hidden=true;$('tag').innerHTML='This browser cannot show 3D graphics. Please open Fānoos in an up-to-date Chrome, Safari or Firefox.<br><span lang="ar" dir="rtl">هذا المتصفح لا يعرض الرسوم ثلاثية الأبعاد. افتح فانوس في متصفح حديث.</span>';$('tag').style.margin='8px 0 40px';throw e}
 R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=T3.PCFSoftShadowMap;R.outputEncoding=T3.sRGBEncoding;
 const sc=new T3.Scene(),cam=new T3.PerspectiveCamera(50,1,.1,90);
 /* small studio of light panels, so glaze, brass and glass have something to reflect */
@@ -672,7 +672,7 @@ function worlds(w=worldOf(nextLv())){setDepth(1);mode='home';view={v:'home'};$('
  mark(ORDER.indexOf(w));slide(here,'instant')}
 /* share a score: the phone's share sheet on our site, WhatsApp elsewhere */
 const SITE='https://arabexinternational.com/fanoos/',onSite=/(^|\.)arabexinternational\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
-const shareText=()=>t(`I scored ${G.score} in Fanoos, the game for learning Arabic. Can you beat me? ${SITE}`,`أحرزتُ ${num(G.score)} نقطة في فانوس، لعبة تعلّم العربية. هل تتفوّق عليّ؟ ${SITE}`);
+const shareText=()=>t(`I scored ${G.score} in Fānoos, the game for learning Arabic. Can you beat me? ${SITE}`,`أحرزتُ ${num(G.score)} نقطة في فانوس، لعبة تعلّم العربية. هل تتفوّق عليّ؟ ${SITE}`);
 const shareBtn=()=>G.score?`<a class="sub tile" id="sh" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareText())}">${t('Share','شارك')}</a>`:'';
 const wireShare=()=>{const a=$('sh');if(a)a.onclick=e=>{if(onSite&&navigator.share){e.preventDefault();navigator.share({text:shareText()}).catch(()=>{})}}};
 /* install on the home screen: shown only when the browser offers it */
@@ -680,7 +680,7 @@ let inst;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$(
 $('bInst').onclick=async()=>{if(!inst)return;inst.prompt();await inst.userChoice.catch(()=>{});inst=0;$('bInst').hidden=true};
 if(onSite&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* language: English or Arabic, right to left */
-function applyLang(){const d=document.documentElement;d.lang=t('en','ar');d.dir=t('ltr','rtl');$('ttl').textContent=t('Fanoos','فانوس');$('lang').textContent=t('العربية','English');$('lang').lang=t('ar','en');$('tag').textContent=t('Hear it, find it, hit it','اسمع، وابحث، وأصِب');$('cont').textContent=t('Play','العب');$('lInst').textContent=t('Install','تثبيت');$('lBook').textContent=t('Words','الكلمات');$('lSet').textContent=t('Settings','الإعدادات');$('lBadge').textContent=t('Badges','الأوسمة');$('hint').textContent=t('Listen, then tap the right block','اسمع ثم اضغط على المكعّب الصحيح');for(const i of['bHome','wBack'])$(i).ariaLabel=t('Back','رجوع');$('wPrev').ariaLabel=t('Previous world','العالم السابق');$('wNext').ariaLabel=t('Next world','العالم التالي');$('rep').ariaLabel=t('Hear it again','اسمع مرة أخرى');$('bRe').ariaLabel=t('Restart','إعادة')}
+function applyLang(){const d=document.documentElement;d.lang=t('en','ar');d.dir=t('ltr','rtl');$('ttl').textContent=t('Fānoos','فانوس');$('lang').textContent=t('العربية','English');$('lang').lang=t('ar','en');$('tag').textContent=t('Hear it, find it, hit it','اسمع، وابحث، وأصِب');$('cont').textContent=t('Play','العب');$('lInst').textContent=t('Install','تثبيت');$('lBook').textContent=t('Words','الكلمات');$('lSet').textContent=t('Settings','الإعدادات');$('lBadge').textContent=t('Badges','الأوسمة');$('hint').textContent=t('Listen, then tap the right block','اسمع ثم اضغط على المكعّب الصحيح');for(const i of['bHome','wBack'])$(i).ariaLabel=t('Back','رجوع');$('wPrev').ariaLabel=t('Previous world','العالم السابق');$('wNext').ariaLabel=t('Next world','العالم التالي');$('rep').ariaLabel=t('Hear it again','اسمع مرة أخرى');$('bRe').ariaLabel=t('Restart','إعادة')}
 $('rep').onclick=()=>{if(mode!='play'||G.over||G.wait>0)return;wake();if(S.mute||!AC||!vbuf||vbuf===1)reveal();else{say(G.q[0][2]);wave()}};
 /* a clicked button must not keep the space bar from the cannon */
 $('hud').addEventListener('click',e=>{if(e.detail)document.activeElement?.blur()});
