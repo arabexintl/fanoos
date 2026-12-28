@@ -539,7 +539,7 @@ function handle(){const ev=events;events=[];for(const[o,e]of ev){if(e.dead)conti
    if(o.to&&!o.to.dead){const d=o.to.b.position.vsub(o.b.position),l=d.norm();d.normalize();o.b.velocity.set(d.x*14,d.y*14+GRAV*l/28,d.z*14)}else o.b.velocity.set(o.pv.x*.62,o.pv.y*.62,o.pv.z*.62);continue}
   if(e.k=='B'){boom(e);continue}
   if(!o.splat){o.splat=1;const p=o.b.position;burst(p.x,p.y,p.z,[o.c,'#ffffff'],14,3.6,.9);noise(.22,900,.45)}
-  if(e.k=='T'&&!o.used){o.used=1;if(!o.glass||e==o.to||e.it===G.q[0])judge(e,o.q)}}}
+  if(e.k=='T'&&!o.used){o.used=1;if(!o.glass||e==o.to||e.it===G.q[0])judge(e,o.q,o)}}}
 
 /* ---------- difficulty ----------
    time: multiplies TIME, balls: spare balls, help: when the clue appears (share of time left), pts: score */
@@ -548,15 +548,19 @@ const LVL=()=>LEVELS[S.lvl]||LEVELS.easy,canMean=n=>(n>2&&n<7)||(n>11&&n<15);
 /* ---------- rules: clock, lanterns, score ---------- */
 const TIME=[20,18,16,20,18,16,16,20,20,20,16,14,20,18,16,16,20,20,20],LAMPS=3;
 {const p=[];for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,q=i%2?23.5:30;p.push((Math.cos(a)*q).toFixed(1)+' '+(Math.sin(a)*q).toFixed(1))}for(const i of['tb','tr'])$(i).setAttribute('d','M'+p.join('L')+'Z')}
-function judge(e,aimed){if(G.over)return;const it=e.it,cur=G.q[0],ok=it===cur,p=e.b.position;if(!ok&&aimed!==cur)return;
+/* a wrong block shakes but stays where it is, so it can still be hit when its turn comes; the ball bounces off */
+const KEEP=['position','quaternion','velocity','angularVelocity'];
+function hold(e,o){for(const q of items)if(q.was)for(const k of KEEP)q.b[k].copy(q.was[k]);e.nod=1;
+ if(o){o.b.collisionFilterMask=0;o.b.velocity.set(o.pv.x*-.2,3.5,Math.abs(o.pv.z)*.3)}}
+function judge(e,aimed,o){if(G.over)return;const it=e.it,cur=G.q[0],ok=it===cur,p=e.b.position;if(!ok&&aimed!==cur)return;
  if(ok){S.words[id(it)]=1;counted();save();G.q=G.q.filter(x=>x!==it);G.combo=Math.min(5,G.combo+1);S.miss[id(it)]=Math.max(0,(S.miss[id(it)]||0)-1);const pt=(100+(G.free?0:Math.ceil(G.t)*10))*G.combo*(G.ear&&S.mute?1:LVL().pts||1);G.score+=pt;popAt(p,'+'+num(pt)+(G.combo>1?'  ×'+num(G.combo):''));
   if(it[3]=='bad'){shatter(e,['#e0245e','#7d1238','#f7b42c'],44);noise(.4,500,.7);shake=.25;toast(it,t('Smashed','تحطّم'))}
-  else{burst(p.x,p.y,p.z,PAINT,30,4);drop(e);fly.push({m:e.m,l:0,x:p.x,y:p.y,z:p.z});blip(480+G.combo*70,960+G.combo*140,.28,.18);toast(it)}
+  else{burst(p.x,p.y,p.z,PAINT,30,4);drop(e);fly.push({m:e.m,l:0,x:p.x,y:p.y,z:p.z,s:p.x<0?1:-1});noise(.5,700,.3,'bandpass');blip(480+G.combo*70,960+G.combo*140,.28,.18);toast(it)}
   setTimeout(()=>say(it[2]),90);hud();
   if(!G.q.length){G.over=1;const g=G;setTimeout(()=>g===G&&mode=='play'&&win(),1500)}else next()}
  /* another bad trait: not the one asked for, but no harm done */
- else if(it[3]=='bad'){G.wait=1.2;toast(it,t('Not yet, listen again','ليس الآن، اسمع مرة أخرى'))}
- else{G.miss++;S.miss[id(cur)]=2;if(it[3]=='good')G.hurt++;e.m.material.color.set('#ff7fa5');setTimeout(()=>e.m.material.color.set('#fff'),700);G.wait=G.pairs?2.2:1.5;toast(it,it[3]=='good'?t('Good trait, protect it','خُلُق حسن، حافظ عليه'):t('Not this one','ليس هذا'),1);setTimeout(()=>say(it[2]),200);strike()}}
+ else if(it[3]=='bad'){hold(e,o);G.wait=1.2;toast(it,t('Not yet, listen again','ليس الآن، اسمع مرة أخرى'))}
+ else{hold(e,o);G.miss++;S.miss[id(cur)]=2;if(it[3]=='good')G.hurt++;e.m.material.color.set('#ff7fa5');setTimeout(()=>e.m.material.color.set('#fff'),700);G.wait=G.pairs?2.2:1.5;toast(it,it[3]=='good'?t('Good trait, protect it','خُلُق حسن، حافظ عليه'):t('Not this one','ليس هذا'),1);setTimeout(()=>say(it[2]),200);strike()}}
 function strike(){G.combo=0;if(!G.free){G.lamps--;lampOut()}blip(220,110,.35,.22);noise(.25,2600,.2,'bandpass');shake=.2;hud();if(G.lamps<=0)over(t('All the lanterns went out','انطفأت الفوانيس'))}
 function timeout(){const it=G.q.shift();G.q.push(it);G.miss++;S.miss[id(it)]=2;toast(it,t('Time is up','انتهى الوقت'),1);setTimeout(()=>say(it[2]),200);strike();if(!G.over)next()}
 function next(){G.t=G.T;G.sec=0;G.shown=!G.ear;G.wait=G.pairs?2.1:G.ear?1.25:0;G.fw=0;askNow()}
@@ -696,15 +700,20 @@ $('bBadge').onclick=()=>{setDepth(1);counted();save();card(`<h2>${t('Badges','ا
 
 /* ---------- loop ---------- */
 let last=0,acc=0,clock=0;
-function step(dt){for(const o of balls)o.pv.copy(o.b.velocity);world.step(dt);handle();
+function step(dt){for(const o of balls)o.pv.copy(o.b.velocity);
+ /* where every block was just before a ball could touch it, for hold() */
+ if(balls.length)for(const e of items){e.was??={position:V(),quaternion:new CANNON.Quaternion(),velocity:V(),angularVelocity:V()};for(const k of KEEP)e.was[k].copy(e.b[k])}
+ world.step(dt);handle();
  for(const o of[...balls]){o.age+=dt;const p=o.b.position;if(!o.wet&&p.y<WATER+.15){o.wet=1;plop(p.x,p.z,1);o.b.linearDamping=.6}if(o.age>3.2||p.y<-6||Math.abs(p.z)>14){world.remove(o.b);sc.remove(o.m);balls=balls.filter(q=>q!=o);if(p.y>-6&&p.z>-7)burst(p.x,p.y,p.z,[o.c],8,2,.8)}}
  for(const e of items){const y=e.b.position.y;if(!e.wet&&y<WATER+.4){e.wet=1;plop(e.b.position.x,e.b.position.z)}}
  clockTick(dt);if(mode=='play'&&!G.over&&G.left<=0&&!balls.length)if(G.free){G.left=G.max;hudBalls()}else over(t('No balls left','نفدت الكرات'))}
 function frame(dt){dt*=slow;clock+=dt;acc=Math.min(acc+dt,.05);while(acc>=1/60){step(1/60);acc-=1/60}
- for(const e of items)sync(e);for(const o of balls){o.m.position.copy(o.b.position);o.m.quaternion.copy(o.b.quaternion)}
+ for(const e of items){sync(e);if(e.nod>0){e.nod-=dt*1.6;e.m.rotateZ(Math.sin(e.nod*28)*.09*Math.max(0,e.nod))}}for(const o of balls){o.m.position.copy(o.b.position);o.m.quaternion.copy(o.b.quaternion)}
  for(let i=0;i<NP;i++){const p=P[i];if(p.l<=0)continue;p.l-=dt*1.1;p.vy-=11*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.y<WATER)p.l=0;const s=Math.max(0,p.s*Math.min(1,p.l*2));mx.makeScale(s,s,s);mx.setPosition(p.x,p.y,p.z);pm.setMatrixAt(i,mx)}pm.instanceMatrix.needsUpdate=true;
  for(const r of rings)if(r.l>0){r.l-=dt*1.2;r.m.scale.setScalar(.3+(1-r.l)*1.6);r.m.material.opacity=Math.max(0,r.l*.7)}
- for(const f of[...fly]){f.l+=dt/1.15;const t=Math.min(1,f.l),k=t*t*(3-2*t);f.m.position.set(f.x*(1-k),f.y+(6.2-f.y)*k,f.z+(5-f.z)*k);f.m.rotation.set(0,(1-k)*Math.PI*2,0);f.m.scale.setScalar(t<.75?1+t*.25:Math.max(.01,(1-t)*4.7));if(t>=1){sc.remove(f.m);fly.splice(fly.indexOf(f),1)}}
+ /* the right block is knocked far away: through the middle arch, tumbling, until it is a spark in the sky */
+ for(const f of[...fly]){f.l+=dt/1.1;const t=Math.min(1,f.l),m=f.m;m.position.set(f.x*(1-t)**2,f.y+(2.8-f.y)*t+4.8*t*(1-t),f.z+(-17-f.z)*t);m.rotation.set(-t*13,f.s*t*5,f.s*t*3);m.scale.setScalar(1-.75*t*t);const p=m.position;
+  if(t>=1){burst(p.x,p.y,p.z+.5,['#ffffff','#f7b42c'],12,4,1.2);sc.remove(m);fly.splice(fly.indexOf(f),1)}else if(t>.08)burst(p.x,p.y,p.z,PAINT,1,.6,.7)}
  const wp=water.geometry.attributes.position;for(let i=0;i<wp.count;i++)wp.setZ(i,Math.sin(wp.getX(i)*1.3+clock*1.6)*.03+Math.cos(wp.getY(i)*1.7+clock*1.2)*.03);wp.needsUpdate=true;
  recoil=Math.max(0,recoil-dt*5);gun.position.z=GUN.z+recoil*.28;
  for(const l of lamps){if(l.fall){l.vy-=9*dt;l.b.position.y+=l.vy*dt;l.b.rotation.x+=dt*2.4;l.b.rotation.z+=dt*l.s*2;const y=l.o.position.y+l.b.position.y;if(!l.wet&&y<WATER){l.wet=1;plop(l.o.position.x,l.o.position.z,1)}if(y<FLOOR-2){l.b.visible=false;l.fall=0}}else if(l.on){l.o.rotation.z=Math.sin(clock*1.3+l.s*1.7)*.025;l.gl.material.opacity=.8+Math.sin(clock*9+l.s*4)*.08}}
