@@ -1,10 +1,10 @@
 # English (en-US)
-**App name:** Fanoos: Learn Arabic by Play
+**App name:** Fānoos: Learn Arabic by Play
 **Short description:** Hear it, find it, hit it: Arabic letters, words, numbers and character.
 **Full description:**
 Hear the word. Find it in Arabic. Hit it before the lanterns go out.
 
-Fanoos turns Arabic practice into a quick aiming game. A clear voice says an Arabic letter or word, you find where it is written, and then its meaning appears.
+Fānoos turns Arabic practice into a quick aiming game. A clear voice says an Arabic letter or word, you find where it is written, and then its meaning appears.
 
 FIVE WORLDS, NINETEEN STAGES
 • Letters: all 28 letters of the Arabic alphabet, then two letters joined, both ways round

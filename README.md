@@ -1,4 +1,4 @@
-# Fanoos
+# Fānoos
 A free game for learning Arabic letters, words, numbers and good character, in English and Arabic. By Arabex Tech Solutions.
 
 - The game: `app/src/main/assets/index.html` (all lessons are near the top of the script)
