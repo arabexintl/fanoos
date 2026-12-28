@@ -83,7 +83,7 @@ a.sub{display:grid;place-items:center;color:inherit;text-decoration:none}
   <p id="tag"></p>
   <div id="gates"></div>
   <button class="big tile" id="cont"></button>
-  <div id="menu"><button id="bBook"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></svg><span id="lBook"></span></button><button id="bBadge"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 3H18v3.4L21 11l-3 2.6V17h-3.4L12 20l-2.6-3H6v-3.4L3 11l3-2.6V5h3.4z"/></svg><span id="lBadge"></span></button><button id="bSnd"></button><button id="bInst" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11m-5-5l5 5 5-5M5 20h14"/></svg><span id="lInst"></span></button></div>
+  <div id="menu"><button id="bBook"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></svg><span id="lBook"></span></button><button id="bBadge"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 3H18v3.4L21 11l-3 2.6V17h-3.4L12 20l-2.6-3H6v-3.4L3 11l3-2.6V5h3.4z"/></svg><span id="lBadge"></span></button><button id="bSet"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg><span id="lSet"></span></button><button id="bInst" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11m-5-5l5 5 5-5M5 20h14"/></svg><span id="lInst"></span></button></div>
   <a id="credit" lang="en" dir="ltr" href="https://arabexinternational.com/techsolutions/" target="_blank" rel="noopener">Designed by <b>Arabex Tech Solutions</b></a>
   <p id="vc" lang="en" dir="ltr">Voice: elevenlabs.io</p>
 </section>
@@ -148,7 +148,7 @@ a.sub{display:grid;place-items:center;color:inherit;text-decoration:none}
 #cardIn{--r:25px;--c:#fffaf0;width:100%;overflow-y:auto;color:var(--ink);padding:26px 20px 24px}
 #cardIn h2{font-size:29px;font-weight:800;line-height:1.2;text-align:center;padding:0 14px}
 .lead{text-align:center;color:var(--soft);margin:6px 0 16px}
-#cardIn .sub{--c:#dcebe2}
+#cardIn .sub{--c:#dcebe2}#cardIn h3{margin:12px 0 4px;font-size:16px;font-weight:700}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-bottom:18px}
 .chips button{--c:#f1eadb;--r:7px;padding:4px 5px 8px;line-height:1.3;font-size:14px}
 .chips.wide{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}.chips .ar{display:block;font-size:27px;line-height:1.5}
@@ -269,8 +269,11 @@ const BADGES=[
 
 /* ---------- state ---------- */
 const $=i=>document.getElementById(i),KEY='ilm-splash-1';
-let S={stars:{},words:{},badges:{},days:[],lost:{},best:{},pass:{},hard:{},fin:0,mute:0,lang:'en',lvl:'easy',mean:'',miss:{},hinted:0};
+/* fresh0: progress, which Reset clears. The rest are settings, which Reset keeps */
+const fresh0=()=>({stars:{},words:{},badges:{},days:[],lost:{},best:{},pass:{},hard:{},fin:0,miss:{},hinted:0});
+let S={...fresh0(),mute:'',lang:'en',lvl:'easy',mean:'',calm:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(S.nofx==null)S.nofx=S.mute?'1':'';/* older saves had one switch for all sound */
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* the name a word is saved under. A number with its own clue is saved with that clue, as 4 rakʿahs is not the same as 4 sacred months */
 const id=x=>x[4]&&/^[٠-٩]/.test(x[0])?x[0]+'|'+x[1]:x[0];
@@ -282,10 +285,10 @@ const star=(on,s=20)=>`<svg width="${s}" height="${s}" viewBox="-12 -12 24 24"><
 /* ---------- sound: effects only, no music ---------- */
 let AC;
 const wake=()=>{try{AC=AC||new (window.AudioContext||webkitAudioContext)();if(AC.state!='running')AC.resume();loadVoice()}catch(e){}};
-function noise(d,f,v,ty='lowpass'){if(S.mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);
+function noise(d,f,v,ty='lowpass'){if(S.nofx||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);
  for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
  const s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;q.type=ty;q.frequency.value=f;g.gain.value=v;s.connect(q).connect(g).connect(AC.destination);s.start()}
-function blip(f1,f2,d,v){if(S.mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start();o.stop(t+d)}
+function blip(f1,f2,d,v){if(S.nofx||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start();o.stop(t+d)}
 /* recorded Arabic pronunciations: one file, cut by the times in VO */
 const VO={"ألف":[0.18,0.756],"باء":[1.085,0.736],"تاء":[1.97,0.606],"ثاء":[2.726,0.696],"جيم":[3.571,0.796],"حاء":[4.517,0.696],"خاء":[5.362,0.716],"دال":[6.227,0.826],"ذال":[7.202,0.846],"راء":[8.197,0.696],"زاي":[9.043,0.776],"سين":[9.968,0.816],"شين":[10.933,0.806],"صاد":[11.888,0.895],"ضاد":[12.933,0.716],"طاء":[13.798,0.586],"ظاء":[14.534,0.726],"عين":[15.409,0.776],"غين":[16.334,0.806],"فاء":[17.289,0.686],"قاف":[18.125,0.796],"كاف":[19.07,0.796],"لام":[20.015,0.786],"ميم":[20.95,0.796],"نون":[21.895,0.806],"هاء":[22.85,0.646],"واو":[23.646,0.816],"ياء":[24.611,0.676],"شمس":[25.436,0.984],"قمر":[26.57,0.705],"ماء":[27.424,0.715],"شجرة":[28.289,0.865],"سماء":[29.303,0.855],"أرض":[30.307,0.515],"بحر":[30.972,0.805],"جبل":[31.926,0.795],"كتاب":[32.87,0.924],"قلم":[33.944,0.595],"مدرسة":[34.689,0.974],"درس":[35.813,0.924],"معلّم":[36.887,0.885],"طالب":[37.921,0.655],"بيت":[38.725,0.855],"باب":[39.729,0.675],"خبز":[40.554,0.805],"تمر":[41.508,0.645],"لبن":[42.302,0.705],"عسل":[43.157,0.725],"فاكهة":[44.031,0.915],"لحم":[45.095,0.735],"أرز":[45.98,0.765],"ملح":[46.894,0.845],"واحد":[47.888,0.765],"اثنان":[48.802,0.835],"ثلاثة":[49.786,0.934],"أربعة":[50.87,0.845],"خمسة":[51.864,0.845],"ستة":[52.858,0.855],"سبعة":[53.863,0.845],"ثمانية":[54.857,0.984],"تسعة":[55.99,0.745],"عشرة":[56.885,0.835],"مئة وأربعة عشر":[57.869,1.992],"ثلاثون":[60.01,0.954],"اثنا عشر":[61.114,1.084],"أربعون":[62.348,0.875],"ثلاثة وستون":[63.372,1.653],"الكذب":[65.174,0.825],"الخيانة":[66.148,1.094],"الغش":[67.392,1.004],"الصدق":[68.546,0.934],"الأمانة":[69.629,1.064],"الوفاء":[70.843,0.954],"الغيبة":[71.947,0.974],"النميمة":[73.071,1.024],"الحسد":[74.244,0.865],"السخرية":[75.258,1.134],"الرحمة":[76.542,0.974],"الأخوة":[77.666,1.084],"التعاون":[78.899,1.124],"الكبر":[80.173,0.885],"الغضب":[81.207,0.815],"البخل":[82.171,0.915],"الكسل":[83.235,0.934],"الإسراف":[84.319,1.184],"الصبر":[85.652,0.885],"الشكر":[86.686,0.865],"التواضع":[87.7,1.134],"الكرم":[88.984,0.855],"أحمر":[89.988,0.765],"أزرق":[90.902,0.895],"أخضر":[91.946,0.775],"أصفر":[92.87,0.765],"أبيض":[93.785,0.695],"أسود":[94.629,0.705],"بني":[95.483,0.825],"برتقالي":[96.458,1.024],"رأس":[97.631,0.905],"أذن":[98.685,0.655],"أنف":[99.49,0.805],"فم":[100.444,0.655],"يد":[101.248,0.735],"قدم":[102.133,0.695],"قلب":[102.977,0.585],"قطة":[103.712,0.715],"جمل":[104.576,0.745],"حصان":[105.471,0.795],"طائر":[106.415,0.735],"سمكة":[107.299,0.875],"أسد":[108.323,0.645],"بقرة":[109.118,0.845],"فيل":[110.112,0.795]};let vbuf,vsrc=[],vraw;
 const getVoice=()=>vraw=vraw||fetch('voice-3.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject());getVoice().catch(()=>vraw=0);
@@ -557,7 +560,7 @@ const seg=(k,o)=>`<div class="seg" data-k="${k}">${o.map(x=>`<button data-v="${x
 function wireSeg(f){const g=$('cardIn').querySelectorAll('.seg'),up=()=>{g.forEach(e=>e.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((S[e.dataset.k]||'')==b.dataset.v))));f()};g.forEach(e=>e.querySelectorAll('button').forEach(b=>b.onclick=()=>{S[e.dataset.k]=b.dataset.v;save();up()}));up()}
 function lesson(n){view={v:'lesson',n};const lv=LV[n],w=worldOf(n);mode='lesson';build(n);
  card(`<h2>${tr(lv.t)}</h2><p class="lead">${w==3?t('Smash the bad trait you hear. Protect the good ones.','حطّم الخُلُق السيّئ الذي تسمعه، واحفظ الخُلُق الحسن.'):t('Tap to hear each one','اضغط لتسمع النطق')}</p>${chips(lv.p)}${seg("lvl",Object.keys(LEVELS).map(k=>[k,tr(LEVELS[k].n)]))}<p class="lead" id="lvd"></p>${canMean(n)&&!AR()?seg("mean",[["",`Hit the Arabic`],["1",`Hit the meaning`]]):""}<button class="big tile" id="go">${t('Start','ابدأ')}</button><div class="row"><button class="sub tile" id="mp">${t('Back','رجوع')}</button></div>`,lv.p);
- $('go').onclick=()=>{wake();play(n)};wireSeg(()=>{$('lvd').textContent=S.lvl=='hard'&&S.mute&&w!=2?t('Turn the sound on for double points','شغّل الصوت لتنال نقاطًا مضاعفة'):tr(LVL().d)});$('mp').onclick=home}
+ $('go').onclick=()=>{wake();play(n)};wireSeg(()=>{$('lvd').textContent=S.lvl=='hard'&&S.mute&&w!=2?t('Turn the voice on for double points','شغّل الصوت الناطق لتنال نقاطًا مضاعفة'):tr(LVL().d)});$('mp').onclick=home}
 function pickLevel(w){card(`<h2>${tr(WORLDS[w].n)}</h2>${STAGES[w].map((n,j)=>{const s=S.stars[n]||0;return`<button class="lvb tile" data-n="${n}" ${open(n)?'':'disabled'}><i>${num(j+1)}</i><span>${tr(LV[n].t)}<small>${t(`${found(n)} of ${LV[n].p.length} found`,`وجدت ${num(found(n))} من ${num(LV[n].p.length)}`)}</small></span><span>${[0,1,2].map(k=>star(k<s,18)).join('')}${S.hard[n]?`<small class="hd">${tr(LEVELS.hard.n)}</small>`:''}</span></button>`}).join('')}<div class="row"><button class="sub tile" id="mp">${t('Back','رجوع')}</button></div>`,[]);$('mp').onclick=home;$('cardIn').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>lesson(+b.dataset.n))}
 function earn(k){if(S.badges[k])return;S.badges[k]=1;return BADGES.find(b=>b[0]==k)}
 /* badges with a count are given as soon as the count is reached, and shown on the next card */
@@ -613,8 +616,7 @@ let deep=0;
 addEventListener('popstate',()=>{if(deep){deep=0;home()}});
 function home(){if(deep){deep=0;history.back()}view={v:'home'};mode='home';$('dim').className='';show('home');const nl=nextLv();
  cover();$('gates').innerHTML=ORDER.map(i=>[WORLDS[i],i]).map(([w,i])=>`<button class="gate" data-w="${i}"><canvas aria-hidden="true"></canvas>${tr(w.n)}<span class="pips">${STAGES[i].map(n=>`<i class="${S.stars[n]?'on':''}"></i>`).join('')}</span></button>`).join('');
- $('gates').querySelectorAll('canvas').forEach((c,i)=>gate(c,ORDER[i]));$('gates').querySelectorAll('button').forEach(b=>b.onclick=()=>pickLevel(+b.dataset.w));snd()}
-const snd=()=>$('bSnd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z${S.mute?'M17 9l5 6m0-6l-5 6':'M17 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14'}"/></svg>${S.mute?t('Sound off','الصوت مغلق'):t('Sound on','الصوت يعمل')}`;
+ $('gates').querySelectorAll('canvas').forEach((c,i)=>gate(c,ORDER[i]));$('gates').querySelectorAll('button').forEach(b=>b.onclick=()=>pickLevel(+b.dataset.w))}
 /* share a score: the phone's share sheet on our site, WhatsApp elsewhere */
 const SITE='https://arabexinternational.com/fanoos/',onSite=/(^|\.)arabexinternational\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 const shareText=()=>t(`I scored ${G.score} in Fanoos, the game for learning Arabic. Can you beat me? ${SITE}`,`أحرزتُ ${num(G.score)} نقطة في فانوس، لعبة تعلّم العربية. هل تتفوّق عليّ؟ ${SITE}`);
@@ -625,7 +627,7 @@ let inst;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$(
 $('bInst').onclick=async()=>{if(!inst)return;inst.prompt();await inst.userChoice.catch(()=>{});inst=0;$('bInst').hidden=true};
 if(onSite&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* language: English or Arabic, right to left */
-function applyLang(){const d=document.documentElement;d.lang=t('en','ar');d.dir=t('ltr','rtl');$('ttl').textContent=t('Fanoos','فانوس');$('lang').textContent=t('العربية','English');$('lang').lang=t('ar','en');$('tag').textContent=t('Hear it, find it, hit it','اسمع، وابحث، وأصِب');$('cont').textContent=t('Play','العب');$('lInst').textContent=t('Install','تثبيت');$('lBook').textContent=t('Words','الكلمات');$('lBadge').textContent=t('Badges','الأوسمة');$('hint').textContent=t('Listen, then tap the right block','اسمع ثم اضغط على المكعّب الصحيح');$('bHome').ariaLabel=t('Home','الرئيسية');$('rep').ariaLabel=t('Hear it again','اسمع مرة أخرى');$('bRe').ariaLabel=t('Restart','إعادة')}
+function applyLang(){const d=document.documentElement;d.lang=t('en','ar');d.dir=t('ltr','rtl');$('ttl').textContent=t('Fanoos','فانوس');$('lang').textContent=t('العربية','English');$('lang').lang=t('ar','en');$('tag').textContent=t('Hear it, find it, hit it','اسمع، وابحث، وأصِب');$('cont').textContent=t('Play','العب');$('lInst').textContent=t('Install','تثبيت');$('lBook').textContent=t('Words','الكلمات');$('lSet').textContent=t('Settings','الإعدادات');$('lBadge').textContent=t('Badges','الأوسمة');$('hint').textContent=t('Listen, then tap the right block','اسمع ثم اضغط على المكعّب الصحيح');$('bHome').ariaLabel=t('Home','الرئيسية');$('rep').ariaLabel=t('Hear it again','اسمع مرة أخرى');$('bRe').ariaLabel=t('Restart','إعادة')}
 $('rep').onclick=()=>{if(mode!='play'||G.over||G.wait>0)return;wake();if(S.mute||!AC||!vbuf||vbuf===1)reveal();else{say(G.q[0][2]);wave()}};
 /* a clicked button must not keep the space bar from the cannon */
 $('hud').addEventListener('click',e=>{if(e.detail)document.activeElement?.blur()});
@@ -633,7 +635,13 @@ $('lang').onclick=()=>{S.lang=AR()?'en':'ar';save();applyLang();home()};
 $('cont').onclick=()=>lesson(nextLv());
 /* the first tap anywhere gets the voice ready, so that the first word tapped is already heard */
 addEventListener('click',wake,{once:true,capture:true});
-$('bSnd').onclick=()=>{S.mute=S.mute?0:1;save();snd()};
+/* settings: everything the player can choose, in one place. A setting is '' or a value, saved in S under data-k */
+$('bSet').onclick=()=>settings();
+function settings(note){const lang=S.lang,row=(h,k,o)=>`<h3>${h}</h3>${seg(k,o)}`,on=[['',t('On','تشغيل')],['1',t('Off','إيقاف')]];
+ card(`<h2>${t('Settings','الإعدادات')}</h2><p class="lead" role="status">${note||''}</p>${row(t('Voice','الصوت الناطق'),'mute',on)}${row(t('Sound effects','المؤثرات الصوتية'),'nofx',on)}${row(t('Language','اللغة'),'lang',[['en','English'],['ar','العربية']])}${row(t('Level','المستوى'),'lvl',Object.keys(LEVELS).map(k=>[k,tr(LEVELS[k].n)]))}<p class="lead" id="lvd"></p>${row(t('Screen movement','حركة الشاشة'),'calm',[['',t('Normal','عادية')],['1',t('Calm','هادئة')]])}<button class="big tile" id="mp" style="margin-top:12px">${t('Done','تم')}</button><div class="row"><button class="sub tile" id="rs">${t('Reset progress','مسح التقدّم')}</button><a class="sub tile" target="_blank" rel="noopener" href="${SITE}privacy.html">${t('Privacy','الخصوصية')}</a></div><div id="sure" hidden><p class="lead" style="margin:14px 0 0">${t('This clears your stars, scores, words and badges on this device. It cannot be undone.','سيُمسح ما على هذا الجهاز من نجوم ونقاط وكلمات وأوسمة، ولا يمكن التراجع.')}</p><div class="row"><button class="sub tile" id="no">${t('Keep them','أبقِها')}</button><button class="sub tile" id="yes">${t('Yes, clear all','نعم، امسح الكل')}</button></div></div>`,[]);
+ wireSeg(()=>{if(S.lang!=lang){applyLang();return settings()}$('lvd').textContent=tr(LVL().d)});
+ $('mp').onclick=home;$('rs').onclick=()=>{$('sure').hidden=false;$('sure').scrollIntoView({block:'end'});$('no').focus()};$('no').onclick=()=>{$('sure').hidden=true};
+ $('yes').onclick=()=>{Object.assign(S,fresh0());save();settings(t('Your progress is cleared.','مُسح تقدّمك.'))}}
 $('bHome').onclick=home;$('bRe').onclick=()=>play(G.n);
 $('bBook').onclick=()=>{const all=LV.flatMap(l=>l.p),k=new Set(),p=all.filter(x=>!k.has(x[0]+x[1])&&k.add(x[0]+x[1]));card(`<h2>${t('Word book','دفتر الكلمات')}</h2><p class="lead">${t('Words you have found are bright. Tap to hear them.','الكلمات التي وجدتها واضحة. اضغط لتسمعها.')}</p>${chips(p,1)}<button class="big tile" id="mp">${t('Back','رجوع')}</button>`,p);$('mp').onclick=home};
 $('bBadge').onclick=()=>{counted();save();card(`<h2>${t('Badges','الأوسمة')}</h2><p class="lead">${t('Each badge is a value to live by.','كل وسام قيمة نعيش بها.')}</p>${BADGES.map(b=>`<div class="bd ${S.badges[b[0]]?'':'off'}">${medal}<div><b>${AR()?'':b[2]+' '}<span class="ar">${b[1]}</span></b><p>${tr(b[3])}${b[4]&&!S.badges[b[0]]?` (${num(Math.min(...b[4]()))}/${num(b[4]()[1])})`:''}</p></div></div>`).join('')}<button class="big tile" id="mp" style="margin-top:12px">${t('Back','رجوع')}</button>`,[]);$('mp').onclick=home};
@@ -652,8 +660,8 @@ function frame(dt){dt*=slow;clock+=dt;acc=Math.min(acc+dt,.05);while(acc>=1/60){
  const wp=water.geometry.attributes.position;for(let i=0;i<wp.count;i++)wp.setZ(i,Math.sin(wp.getX(i)*1.3+clock*1.6)*.03+Math.cos(wp.getY(i)*1.7+clock*1.2)*.03);wp.needsUpdate=true;
  recoil=Math.max(0,recoil-dt*5);gun.position.z=GUN.z+recoil*.28;
  for(const l of lamps){if(l.fall){l.vy-=9*dt;l.b.position.y+=l.vy*dt;l.b.rotation.x+=dt*2.4;l.b.rotation.z+=dt*l.s*2;const y=l.o.position.y+l.b.position.y;if(!l.wet&&y<WATER){l.wet=1;plop(l.o.position.x,l.o.position.z,1)}if(y<FLOOR-2){l.b.visible=false;l.fall=0}}else if(l.on){l.o.rotation.z=Math.sin(clock*1.3+l.s*1.7)*.025;l.gl.material.opacity=.8+Math.sin(clock*9+l.s*4)*.08}}
- motes.rotation.y=Math.sin(clock*.08)*.2;motes.position.y=Math.sin(clock*.3)*.4;sway+=((mode=='play'?aim.x*.1:Math.sin(clock*.4)*.5)-sway)*Math.min(1,dt*3);
- look();if(shake>0){shake-=dt;cam.position.x+=(Math.random()-.5)*shake*.5;cam.position.y+=(Math.random()-.5)*shake*.5}
+ motes.rotation.y=Math.sin(clock*.08)*.2;motes.position.y=Math.sin(clock*.3)*.4;sway+=((S.calm?0:mode=='play'?aim.x*.1:Math.sin(clock*.4)*.5)-sway)*Math.min(1,dt*3);
+ look();if(S.calm)shake=0;if(shake>0){shake-=dt;cam.position.x+=(Math.random()-.5)*shake*.5;cam.position.y+=(Math.random()-.5)*shake*.5}
  R.render(sc,cam)}
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(mode!='home')frame(dt)}
 addEventListener('resize',size);
